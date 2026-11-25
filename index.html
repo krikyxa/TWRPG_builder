@@ -140,6 +140,7 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .prog.full{background:#24502a;color:#9be59f}
 .bgrp{margin-bottom:10px}
 .bhead{font-size:15px;border-bottom:1px solid #3a3a3a;padding-bottom:2px;margin-bottom:3px}
+.needck{width:15px;height:15px;margin:0;accent-color:#2f6fd6;cursor:pointer;flex:none}
 .need .rate{color:var(--accent);font-size:13px}
 .need{flex-wrap:wrap;padding-left:6px}
 #needWrap{display:none}
@@ -381,6 +382,13 @@ const ITEMS = D.items, BOSSES = D.bosses, HEROS = D.heros;
 const byName = new Map(ITEMS.map(i => [i.name, i]));
 const byId = new Map(ITEMS.map(i => [i.id, i]));
 const bossByName = new Map(); BOSSES.forEach(b => { if (!bossByName.has(b.name)) bossByName.set(b.name, b); });
+// drop lists sometimes use a longer/shorter boss name ("Lightning God Valtora" vs "Valtora") — map them
+ITEMS.forEach(i => (i.dropped_by || []).forEach(d => {
+  if (bossByName.has(d)) return;
+  const dl = d.toLowerCase();
+  const m = BOSSES.filter(b => dl.includes(b.name.toLowerCase()) || b.name.toLowerCase().includes(dl)).sort((x, y) => y.name.length - x.name.length)[0];
+  if (m) bossByName.set(d, m);
+}));
 
 /* ---------- constants (from the original tw-builder) ---------- */
 const SLOTS = ['head','body','weapon','wing','ring'];
@@ -664,16 +672,17 @@ function craftNode(name, qty, path) {
   return h + '</li>';
 }
 // leaves = items to obtain (drops, or buyable items as themselves — coins are only an alternative)
+let NEED_PATHS = new Map();     // builder: item name -> tree paths still needing it
 function collectNeeds(name, qty, path, acc) {
   if (state.checked[path]) return;
   const it = byName.get(name);
-  if (!craftable(it)) { acc.set(name, (acc.get(name) || 0) + qty); return; }
+  if (!craftable(it)) { acc.set(name, (acc.get(name) || 0) + qty); if (!NEED_PATHS.has(name)) NEED_PATHS.set(name, []); NEED_PATHS.get(name).push(path); return; }
   childPaths(it, path).forEach(([n, q, p]) => collectNeeds(n, q * qty, p, acc));
 }
 function needRow(n, q, extra) {
   const it = byName.get(n) || {}, price = buyPrice(it);
   const alt = price ? ` <span class="src">(или ${esc(buyParts(it, q).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : '';
-  return `<div class="need"><span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)} <span class="qty">×${q}</span>${extra || ''}${alt}</div>`;
+  return `<div class="need"><input type="checkbox" class="needck" data-need="${esc(n)}" title="Выбил — отметить «есть»"><span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)} <span class="qty">×${q}</span>${extra || ''}${alt}</div>`;
 }
 function renderCraft() {
   const eq = SLOTS.filter(s => state.equipped[s]);
@@ -681,6 +690,7 @@ function renderCraft() {
     ? eq.map(s => craftNode(state.equipped[s], 1, s)).join('')
     : '<li class="muted">Наденьте предмет — здесь будет дерево крафта. Отмечайте галочкой то, что уже есть.</li>';
   const acc = new Map();
+  NEED_PATHS = new Map();
   eq.forEach(s => collectNeeds(state.equipped[s], 1, s, acc));
   const wrap = document.getElementById('needWrap');
   document.getElementById('needCount').textContent = acc.size ? '(' + acc.size + ')' : '';
@@ -698,19 +708,30 @@ function needGroupsHtml(acc) {
     else if (buyPrice(it)) buyOnly.push([n, q]);
     else other.push([n, q]);
   }
-  const lvl = b => +(bossByName.get(b)?.level) || 0;
-  const bosses = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length || lvl(b) - lvl(a));
+  // difficulty: boss level, then health
+  const num = v => parseFloat(String(v ?? '').replace(/[^\d.]/g, '')) || 0;
+  const diff = b => { const bo = bossByName.get(b);
+    if (bo && num(bo.level)) return num(bo.level) * 1e9 + num(bo.stats && bo.stats.health);
+    // unknown boss: judge by the level of what it drops
+    return Math.max(0, ...ITEMS.filter(i => (i.dropped_by || []).includes(b)).map(i => i.level || 0)) * 1e9; };
+  // merge items that drop from exactly the same set of bosses
+  const sets = new Map();
+  for (const [b, items] of groups) for (const [n, q] of items) {
+    const bs = [...(byName.get(n).dropped_by || [])].sort((x, y) => diff(y) - diff(x));
+    const key = bs.join('|');
+    if (!sets.has(key)) sets.set(key, {bosses: bs, items: new Map()});
+    sets.get(key).items.set(n, q);
+  }
+  const blocks = [...sets.values()].sort((x, y) => diff(y.bosses[0]) - diff(x.bosses[0]) || y.items.size - x.items.size);
   let h = '';
   if (coinTotal.size) h += `<div class="muted" style="font-size:13px;margin-bottom:6px">Если покупать всё, что продаётся за монеты: ${[...coinTotal].map(([c, k]) => k + ' ' + esc(curShort(c))).join(', ')}</div>`;
-  h += bosses.map(b => {
-    const rows = groups.get(b).map(([n, q]) => {
-      const it = byName.get(n), r = rateFor(it, b);
-      const others = (it.dropped_by || []).filter(x => x !== b);
-      return needRow(n, q, (r != null ? ` <span class="rate">${pct(r)}</span>` : '') +
-        (others.length ? ` <span class="src">также: ${others.map(bossLink).join(', ')}</span>` : ''));
+  h += blocks.map(({bosses, items}) => {
+    const rows = [...items].map(([n, q]) => {
+      const it = byName.get(n), rates = bosses.map(b => rateFor(it, b));
+      const shown = rates.every(r => r == null) ? '' : rates.every(r => r === rates[0]) ? pct(rates[0]) : rates.map(r => r == null ? '?' : pct(r)).join(' / ');
+      return needRow(n, q, shown ? ` <span class="rate" title="${esc(bosses.join(' / '))}">${shown}</span>` : '');
     }).join('');
-    const bo = bossByName.get(b);
-    return `<div class="bgrp"><div class="bhead">${bossLink(b)}${bo ? ` <span class="muted">· Lv ${esc(bo.level)}</span>` : ''} <span class="muted">· ${groups.get(b).length} шт.</span>${bo && bo.location ? `<div class="src" style="font-size:12px">${esc(bo.location)}</div>` : ''}</div>${rows}</div>`;
+    return `<div class="bgrp"><div class="bhead">${bosses.map(bossLink).join(' <span class="muted">/</span> ')} <span class="muted">· ${items.size} шт.</span></div>${rows}</div>`;
   }).join('');
   if (buyOnly.length) h += `<div class="bgrp"><div class="bhead">Только покупка у Collector</div>${buyOnly.map(([n, q]) => needRow(n, q)).join('')}</div>`;
   const crafted = other.filter(([n]) => byName.get(n)?.recipe), misc = other.filter(([n]) => !byName.get(n)?.recipe);
@@ -722,6 +743,13 @@ function needGroupsHtml(acc) {
   return h;
 }
 
+document.getElementById('needWrap').addEventListener('change', e => {
+  const n = e.target.dataset.need; if (!n) return;
+  e.stopPropagation();
+  (NEED_PATHS.get(n) || []).forEach(pth => state.checked[pth] = 1);
+  save(); renderCraft();
+  msg(`Отмечено «есть»: ${n}`);
+});
 document.getElementById('crafting').addEventListener('change', e => {
   if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) state.checked[k] = 1; else delete state.checked[k]; }
   if (e.target.dataset.alt) state.alt[e.target.dataset.alt] = +e.target.value;
@@ -987,6 +1015,7 @@ function renderChar() {
 }
 
 /* =================== ICONS =================== */
+let ICON_NEED = new Map();      // icons tab: item name -> [{icon}|{part}] still needing it
 const ICON_ITEMS = ITEMS.filter(i => i.type === 'Icon');
 const isIcon = n => byName.get(n)?.type === 'Icon';
 const iconDepth = new Map();
@@ -1039,6 +1068,7 @@ function renderIcons() {
   const doneCount = order.filter(done).length;
   document.getElementById('iconTotal').textContent = `Собрано иконок: ${doneCount} / ${order.length}`;
   const acc = new Map();
+  ICON_NEED = new Map();
   let num = 0;
   document.getElementById('iconSteps').innerHTML = order.map(n => {
     num++;
@@ -1048,14 +1078,14 @@ function renderIcons() {
     if (base) {
       src = (it.dropped_by || []).map(b => { const r = rateFor(it, b); return bossLink(b) + (r != null ? ` ${pct(r)}` : ''); }).join(', ');
       if (buyPrice(it)) src += (src ? ' · или ' : 'Покупка: ') + esc(buyPrice(it));
-      if (!d) acc.set(n, 1);
+      if (!d) { acc.set(n, 1); ICON_NEED.set(n, [{icon: n}]); }
     } else {
       const comps = it.recipe.map(g => g[0]);
       const x = comps.filter(([c]) => partHave(n, c)).length;
       prog = `<span class="cprog ${x === comps.length ? 'full' : ''}">${x} / ${comps.length}</span>`;
       parts = '<div class="iparts">' + comps.map(([c, q]) => {
         const h = partHave(n, c), ic = isIcon(c), pr = buyPrice(byName.get(c));
-        if (!d && !h && !ic) acc.set(c, (acc.get(c) || 0) + q);
+        if (!d && !h && !ic) { acc.set(c, (acc.get(c) || 0) + q); if (!ICON_NEED.has(c)) ICON_NEED.set(c, []); ICON_NEED.get(c).push({part: n + '|' + c}); }
         return `<div class="chip ${h ? 'have' : ''} ${ic ? 'isicon' : ''}" ${ic ? '' : `data-ipart="${esc(n + '|' + c)}"`} data-item="${esc(c)}" title="${ic ? 'Предыдущая иконка — отмечается в своём шаге' : ''}">
           ${icon(c, 'sm')}<span class="ck">${h ? '✓' : ''}</span><span class="nm2" style="color:${col(byName.get(c)?.color)}">${esc(c)}</span>${q > 1 ? ` <span class="qty">×${q}</span>` : ''}${pr && !h ? ` <span class="p">(${esc(pr)})</span>` : ''}</div>`;
       }).join('') + '</div>';
@@ -1073,6 +1103,13 @@ function renderIcons() {
 }
 iconSel.onchange = () => { iconState().target = iconSel.value; save(); renderIcons(); };
 document.getElementById('iconHide').onchange = e => { iconState().hideDone = e.target.checked; save(); renderIcons(); };
+document.getElementById('iconNeed').addEventListener('change', e => {
+  const n = e.target.dataset.need; if (!n) return;
+  const S = iconState();
+  (ICON_NEED.get(n) || []).forEach(x => { if (x.icon) S.owned[x.icon] = 1; else S.parts[x.part] = 1; });
+  save(); renderIcons();
+  msg(`Отмечено «есть»: ${n}`);
+});
 document.getElementById('iconSteps').addEventListener('change', e => {
   const n = e.target.dataset.iown; if (!n) return;
   const S = iconState(); if (e.target.checked) S.owned[n] = 1; else delete S.owned[n];
