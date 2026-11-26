@@ -140,6 +140,11 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .prog.full{background:#24502a;color:#9be59f}
 .bgrp{margin-bottom:10px}
 .bhead{font-size:15px;border-bottom:1px solid #3a3a3a;padding-bottom:2px;margin-bottom:3px}
+.cnt{display:inline-flex;align-items:center;gap:3px;font:12px Arial,sans-serif;flex:none}
+.cnt b{min-width:26px;text-align:center;font-weight:normal;color:#ddd}
+.cb{width:18px;height:18px;padding:0;border:1px solid #555;background:#2f2f2f;color:#ddd;border-radius:3px;cursor:pointer;font:bold 13px/14px Arial,sans-serif}
+.cb:hover{border-color:var(--accent)}
+.cb:disabled{opacity:.35;cursor:default}
 .needck{width:15px;height:15px;margin:0;accent-color:#2f6fd6;cursor:pointer;flex:none}
 .need .rate{color:var(--accent);font-size:13px}
 .need{flex-wrap:wrap;padding-left:6px}
@@ -521,13 +526,14 @@ const state = {
   checked: store.get('checked', {}),
   alt: store.get('alt', {}),
   open: store.get('open', {}),
+  partial: store.get('partial', {}),   // tree path -> how many of the needed qty you already have
   icons: store.get('icons', {target: 'Legend Icon', owned: {}, parts: {}, hideDone: false}),
   inv: store.get('inv', null),
 };
 let builds = store.get('builds', {});
 let activeBuild = store.get('active', '');
 if (activeBuild && !builds[activeBuild]) activeBuild = '';
-const snapshot = () => JSON.parse(JSON.stringify({hero: state.hero, equipped: state.equipped, checked: state.checked, alt: state.alt, icons: state.icons, inv: state.inv}));
+const snapshot = () => JSON.parse(JSON.stringify({hero: state.hero, equipped: state.equipped, checked: state.checked, partial: state.partial, alt: state.alt, icons: state.icons, inv: state.inv}));
 const save = () => {
   for (const k in state) store.set(k, state[k]);
   if (activeBuild && builds[activeBuild]) { builds[activeBuild] = snapshot(); store.set('builds', builds); flashSaved(); }
@@ -553,6 +559,7 @@ function equip(slot, name) {
   if (name) state.equipped[slot] = name; else delete state.equipped[slot];
   for (const k of Object.keys(state.checked)) if (k.startsWith(slot + '/')) delete state.checked[k];
   for (const k of Object.keys(state.alt)) if (k.startsWith(slot + '/')) delete state.alt[k];
+  for (const k of Object.keys(state.partial)) if (k === slot || k.startsWith(slot + '/')) delete state.partial[k];
   save(); renderBuilder();
 }
 
@@ -585,7 +592,7 @@ function renderBuilder() {
 
 document.getElementById('clearAll').onclick = () => {
   const n = activeBuild; setActive('');
-  state.equipped = {}; state.checked = {}; state.alt = {}; save(); renderBuilder();
+  state.equipped = {}; state.checked = {}; state.partial = {}; state.alt = {}; save(); renderBuilder();
   if (n) msg(`Начата новая сборка. «${n}» осталась в списке без изменений.`);
 };
 document.getElementById('p-builder').addEventListener('click', e => {
@@ -657,7 +664,7 @@ function craftNode(name, qty, path) {
   let h = `<li class="${checked ? 'done' : ''}"><div class="node">
     <input type="checkbox" data-ck="${esc(path)}" ${checked ? 'checked' : ''} title="Уже есть">
     <span class="caret" data-tg="${esc(path)}">${hasRec ? (open ? '▾' : '▸') : ''}</span>
-    <span class="nm">${itemLink(name)}</span>${qty > 1 ? ` <span class="qty">×${qty}</span>` : ''}${price ? ` <span class="qty">(${esc(buyParts(it, qty).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : ''}${prog}</div>`;
+    <span class="nm">${itemLink(name)}</span>${qty > 1 ? ` <span class="qty">×${qty}</span>` : ''}${!checked && state.partial[path] ? ` <span class="prog" title="Уже есть">${state.partial[path]} / ${qty}</span>` : ''}${price ? ` <span class="qty">(${esc(buyParts(it, qty).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : ''}${prog}</div>`;
   if (open && !checked) {
     h += '<ul class="tree">' + it.recipe.map((g, gi) => {
       const p = path + '/' + gi;
@@ -671,17 +678,21 @@ function craftNode(name, qty, path) {
   return h + '</li>';
 }
 // leaves = items to obtain (drops, or buyable items as themselves — coins are only an alternative)
-let NEED_PATHS = new Map();     // builder: item name -> tree paths still needing it
+let NEED_PATHS = new Map(), NEED_GOT = new Map();     // builder: item name -> [{path, qty}] still needing it; how many already collected
 function collectNeeds(name, qty, path, acc) {
   if (state.checked[path]) return;
   const it = byName.get(name);
-  if (!craftable(it)) { acc.set(name, (acc.get(name) || 0) + qty); if (!NEED_PATHS.has(name)) NEED_PATHS.set(name, []); NEED_PATHS.get(name).push(path); return; }
+  if (!craftable(it)) { acc.set(name, (acc.get(name) || 0) + qty); if (!NEED_PATHS.has(name)) NEED_PATHS.set(name, []); NEED_PATHS.get(name).push({path, qty, key: path});
+    NEED_GOT.set(name, (NEED_GOT.get(name) || 0) + Math.min(qty, state.partial[path] || 0)); return; }
   childPaths(it, path).forEach(([n, q, p]) => collectNeeds(n, q * qty, p, acc));
 }
-function needRow(n, q, extra) {
+function needRow(n, q, extra, got = 0) {
   const it = byName.get(n) || {}, price = buyPrice(it);
   const alt = price ? ` <span class="src">(или ${esc(buyParts(it, q).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : '';
-  return `<div class="need"><input type="checkbox" class="needck" data-need="${esc(n)}" title="Выбил — отметить «есть»"><span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)} <span class="qty">×${q}</span>${extra || ''}${alt}</div>`;
+  const ctl = q > 1
+    ? `<span class="cnt"><button class="cb" data-dec="${esc(n)}" title="Минус один" ${got ? '' : 'disabled'}>−</button><b>${got}/${q}</b><button class="cb" data-inc="${esc(n)}" title="Выбил ещё один">+</button></span>`
+    : `<input type="checkbox" class="needck" data-need="${esc(n)}" title="Выбил — отметить «есть»">`;
+  return `<div class="need">${ctl}<span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)} <span class="qty">×${q}</span>${extra || ''}${alt}</div>`;
 }
 function renderCraft() {
   const eq = SLOTS.filter(s => state.equipped[s]);
@@ -689,15 +700,15 @@ function renderCraft() {
     ? eq.map(s => craftNode(state.equipped[s], 1, s)).join('')
     : '<li class="muted">Наденьте предмет — здесь будет дерево крафта. Отмечайте галочкой то, что уже есть.</li>';
   const acc = new Map();
-  NEED_PATHS = new Map();
+  NEED_PATHS = new Map(); NEED_GOT = new Map();
   eq.forEach(s => collectNeeds(state.equipped[s], 1, s, acc));
   const wrap = document.getElementById('needWrap');
   document.getElementById('needCount').textContent = acc.size ? '(' + acc.size + ')' : '';
   if (!acc.size) { wrap.innerHTML = eq.length ? '<div class="muted">Всё собрано.</div>' : '<div class="muted">Наденьте предмет.</div>'; return; }
 
-  wrap.innerHTML = needGroupsHtml(acc);
+  wrap.innerHTML = needGroupsHtml(acc, NEED_GOT);
 }
-function needGroupsHtml(acc) {
+function needGroupsHtml(acc, got = new Map()) {
   const groups = new Map(), buyOnly = [], other = [], coinTotal = new Map();
   for (const [n, q] of acc) {
     const it = byName.get(n) || {};
@@ -728,29 +739,46 @@ function needGroupsHtml(acc) {
     const rows = [...items].map(([n, q]) => {
       const it = byName.get(n), rates = bosses.map(b => rateFor(it, b));
       const shown = rates.every(r => r == null) ? '' : rates.every(r => r === rates[0]) ? pct(rates[0]) : rates.map(r => r == null ? '?' : pct(r)).join(' / ');
-      return needRow(n, q, shown ? ` <span class="rate" title="${esc(bosses.join(' / '))}">${shown}</span>` : '');
+      return needRow(n, q, shown ? ` <span class="rate" title="${esc(bosses.join(' / '))}">${shown}</span>` : '', got.get(n) || 0);
     }).join('');
     return `<div class="bgrp"><div class="bhead">${bosses.map(bossLink).join(' <span class="muted">/</span> ')} <span class="muted">· ${items.size} шт.</span></div>${rows}</div>`;
   }).join('');
-  if (buyOnly.length) h += `<div class="bgrp"><div class="bhead">Только покупка у Collector</div>${buyOnly.map(([n, q]) => needRow(n, q)).join('')}</div>`;
+  if (buyOnly.length) h += `<div class="bgrp"><div class="bhead">Только покупка у Collector</div>${buyOnly.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
   const crafted = other.filter(([n]) => byName.get(n)?.recipe), misc = other.filter(([n]) => !byName.get(n)?.recipe);
-  if (crafted.length) h += `<div class="bgrp"><div class="bhead">Крафтятся <span class="muted" style="font-size:13px">— рецепт по клику на название</span></div>${crafted.map(([n, q]) => needRow(n, q)).join('')}</div>`;
+  if (crafted.length) h += `<div class="bgrp"><div class="bhead">Крафтятся <span class="muted" style="font-size:13px">— рецепт по клику на название</span></div>${crafted.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
   if (misc.length) h += `<div class="bgrp"><div class="bhead">Прочее</div>${misc.map(([n, q]) => {
     const it = byName.get(n) || {};
-    return needRow(n, q, it.notes ? ` <span class="src">— ${esc(asArr(it.notes).join('; '))}</span>` : '');
+    return needRow(n, q, it.notes ? ` <span class="src">— ${esc(asArr(it.notes).join('; '))}</span>` : '', got.get(n) || 0);
   }).join('')}</div>`;
   return h;
 }
 
+function bump(slots, getP, setP, complete, delta) {
+  if (delta > 0) {
+    const s = slots.find(x => (getP(x.key) || 0) < x.qty); if (!s) return false;
+    const v = (getP(s.key) || 0) + 1;
+    if (v >= s.qty) { setP(s.key, 0); complete(s.key); } else setP(s.key, v);
+  } else {
+    const s = [...slots].reverse().find(x => (getP(x.key) || 0) > 0); if (!s) return false;
+    setP(s.key, getP(s.key) - 1);
+  }
+  return true;
+}
+document.getElementById('needWrap').addEventListener('click', e => {
+  const b = e.target.closest('[data-inc],[data-dec]'); if (!b) return;
+  const n = b.dataset.inc || b.dataset.dec, d = b.dataset.inc ? 1 : -1;
+  const ok = bump(NEED_PATHS.get(n) || [], k => state.partial[k], (k, v) => { if (v) state.partial[k] = v; else delete state.partial[k]; }, k => state.checked[k] = 1, d);
+  if (ok) { save(); renderCraft(); }
+});
 document.getElementById('needWrap').addEventListener('change', e => {
   const n = e.target.dataset.need; if (!n) return;
   e.stopPropagation();
-  (NEED_PATHS.get(n) || []).forEach(pth => state.checked[pth] = 1);
+  (NEED_PATHS.get(n) || []).forEach(x => { state.checked[x.path] = 1; delete state.partial[x.path]; });
   save(); renderCraft();
   msg(`Отмечено «есть»: ${n}`);
 });
 document.getElementById('crafting').addEventListener('change', e => {
-  if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) state.checked[k] = 1; else delete state.checked[k]; }
+  if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) state.checked[k] = 1; else delete state.checked[k]; delete state.partial[k]; }
   if (e.target.dataset.alt) state.alt[e.target.dataset.alt] = +e.target.value;
   save(); renderCraft();
 });
@@ -891,7 +919,7 @@ document.getElementById('invClear').onclick = () => {
 document.getElementById('invToBuild').onclick = () => {
   const {eq} = invEquipped(); if (!Object.keys(eq).length) return;
   const n = activeBuild; setActive('');
-  state.equipped = {...eq}; state.checked = {}; state.alt = {};
+  state.equipped = {...eq}; state.checked = {}; state.partial = {}; state.alt = {};
   const h = state.inv && heroByClass(state.inv.cls); if (h) { state.hero = h.id; heroSel.value = h.id; }
   save(); renderBuilder(); renderChar();
   msg('Текущие вещи перенесены в билдер как новая сборка' + (n ? ` («${n}» осталась без изменений)` : '') + '.');
@@ -903,7 +931,8 @@ function planMarks() {
   const take = (n, q) => { if ((pool.get(n) || 0) >= q) { pool.set(n, pool.get(n) - q); return true; } return false; };
   SLOTS.filter(s => state.equipped[s]).forEach(s => (function walk(name, qty, path) {
     if (state.checked[path]) return;
-    if (take(name, qty)) { acts.push({k: 'path', path, name, qty}); return; }
+    const rem = qty - Math.min(state.partial[path] || 0, qty);
+    if (take(name, rem)) { acts.push({k: 'path', path, name, qty: rem}); return; }
     const it = byName.get(name); if (craftable(it)) childPaths(it, path).forEach(([c, q, p]) => walk(c, q * qty, p));
   })(state.equipped[s], 1, s));
   const S = iconState(), set = iconSet(S.target);
@@ -911,13 +940,14 @@ function planMarks() {
   for (const n of set) {
     const it = byName.get(n); if (!it.recipe || buyPrice(it)) continue;
     for (const g of it.recipe) { const c = g[0][0], key = n + '|' + c;
-      if (!isIcon(c) && !S.parts[key] && take(c, g[0][1])) acts.push({k: 'part', key, name: c, qty: g[0][1]}); }
+      const rem = g[0][1] - Math.min(S.ppart[key] || 0, g[0][1]);
+      if (!isIcon(c) && !S.parts[key] && take(c, rem)) acts.push({k: 'part', key, name: c, qty: rem}); }
   }
   return acts;
 }
 document.getElementById('invMark').onclick = () => {
   const acts = planMarks(), S = iconState();
-  for (const a of acts) { if (a.k === 'path') state.checked[a.path] = 1; else if (a.k === 'icon') S.owned[a.name] = 1; else S.parts[a.key] = 1; }
+  for (const a of acts) { if (a.k === 'path') { state.checked[a.path] = 1; delete state.partial[a.path]; } else if (a.k === 'icon') S.owned[a.name] = 1; else { S.parts[a.key] = 1; delete S.ppart[a.key]; } }
   save(); renderCraft(); renderIcons(); renderChar();
   msg(acts.length ? `Отмечено «есть»: ${acts.length} (дерево крафта и иконки).` : 'Новых совпадений с инвентарём не нашлось.');
 };
@@ -926,7 +956,8 @@ function buildCounts() {
   const done = new Map(), need = new Map(), add = (m, n, q) => m.set(n, (m.get(n) || 0) + q);
   SLOTS.filter(s => state.equipped[s]).forEach(s => (function walk(name, qty, path) {
     if (state.checked[path]) { add(done, name, qty); return; }
-    add(need, name, qty);
+    const pp = Math.min(state.partial[path] || 0, qty); if (pp) add(done, name, pp);
+    add(need, name, qty - pp);
     const it = byName.get(name); if (craftable(it)) childPaths(it, path).forEach(([c, q, p]) => walk(c, q * qty, p));
   })(state.equipped[s], 1, s));
   return {done, need};
@@ -938,7 +969,8 @@ function iconCounts() {
     if (S.owned[n]) { add(done, n, 1); continue; }
     add(need, n, 1);
     const it = byName.get(n); if (!it.recipe || buyPrice(it)) continue;
-    it.recipe.forEach(g => { const c = g[0][0]; if (isIcon(c)) return; add(S.parts[n + '|' + c] ? done : need, c, g[0][1]); });
+    it.recipe.forEach(g => { const c = g[0][0], k = n + '|' + c; if (isIcon(c)) return;
+      if (S.parts[k]) add(done, c, g[0][1]); else { const pp = Math.min(S.ppart[k] || 0, g[0][1]); if (pp) add(done, c, pp); add(need, c, g[0][1] - pp); } });
   }
   return {done, need};
 }
@@ -1046,7 +1078,7 @@ iconSel.innerHTML = [...ICON_ITEMS].sort((a, b) => depthOf(b.name) - depthOf(a.n
   .map(i => `<option value="${esc(i.name)}">${esc(i.name)}${depthOf(i.name) ? ` (шагов: ${iconSet(i.name).size})` : ''}</option>`).join('');
 function iconState() {
   const s = state.icons || (state.icons = {});
-  s.owned ||= {}; s.parts ||= {}; if (!byName.has(s.target)) s.target = 'Legend Icon';
+  s.owned ||= {}; s.parts ||= {}; s.ppart ||= {}; if (!byName.has(s.target)) s.target = 'Legend Icon';
   return s;
 }
 function renderIcons() {
@@ -1066,7 +1098,7 @@ function renderIcons() {
   const partHave = (icon, c) => isIcon(c) ? done(c) : !!S.parts[icon + '|' + c];
   const doneCount = order.filter(done).length;
   document.getElementById('iconTotal').textContent = `Собрано иконок: ${doneCount} / ${order.length}`;
-  const acc = new Map();
+  const acc = new Map(), got = new Map();
   ICON_NEED = new Map();
   let num = 0;
   document.getElementById('iconSteps').innerHTML = order.map(n => {
@@ -1077,16 +1109,17 @@ function renderIcons() {
     if (base) {
       src = (it.dropped_by || []).map(b => { const r = rateFor(it, b); return bossLink(b) + (r != null ? ` ${pct(r)}` : ''); }).join(', ');
       if (buyPrice(it)) src += (src ? ' · или ' : 'Покупка: ') + esc(buyPrice(it));
-      if (!d) { acc.set(n, 1); ICON_NEED.set(n, [{icon: n}]); }
+      if (!d) { acc.set(n, 1); ICON_NEED.set(n, [{icon: n, key: n, qty: 1}]); }
     } else {
       const comps = it.recipe.map(g => g[0]);
       const x = comps.filter(([c]) => partHave(n, c)).length;
       prog = `<span class="cprog ${x === comps.length ? 'full' : ''}">${x} / ${comps.length}</span>`;
       parts = '<div class="iparts">' + comps.map(([c, q]) => {
         const h = partHave(n, c), ic = isIcon(c), pr = buyPrice(byName.get(c));
-        if (!d && !h && !ic) { acc.set(c, (acc.get(c) || 0) + q); if (!ICON_NEED.has(c)) ICON_NEED.set(c, []); ICON_NEED.get(c).push({part: n + '|' + c}); }
+        const pk = n + '|' + c, pp = S.ppart[pk] || 0;
+        if (!d && !h && !ic) { acc.set(c, (acc.get(c) || 0) + q); got.set(c, (got.get(c) || 0) + Math.min(pp, q)); if (!ICON_NEED.has(c)) ICON_NEED.set(c, []); ICON_NEED.get(c).push({part: pk, key: pk, qty: q}); }
         return `<div class="chip ${h ? 'have' : ''} ${ic ? 'isicon' : ''}" ${ic ? '' : `data-ipart="${esc(n + '|' + c)}"`} data-item="${esc(c)}" title="${ic ? 'Предыдущая иконка — отмечается в своём шаге' : ''}">
-          ${icon(c, 'sm')}<span class="ck">${h ? '✓' : ''}</span><span class="nm2" style="color:${col(byName.get(c)?.color)}">${esc(c)}</span>${q > 1 ? ` <span class="qty">×${q}</span>` : ''}${pr && !h ? ` <span class="p">(${esc(pr)})</span>` : ''}</div>`;
+          ${icon(c, 'sm')}<span class="ck">${h ? '✓' : ''}</span><span class="nm2" style="color:${col(byName.get(c)?.color)}">${esc(c)}</span>${q > 1 ? ` <span class="qty">×${q}</span>` : ''}${q > 1 && !h && pp ? ` <span class="prog">${pp}/${q}</span>` : ''}${pr && !h ? ` <span class="p">(${esc(pr)})</span>` : ''}</div>`;
       }).join('') + '</div>';
     }
     if (S.hideDone && d) return '';
@@ -1098,14 +1131,20 @@ function renderIcons() {
       <label><input type="checkbox" data-iown="${esc(n)}" ${S.owned[n] || d ? 'checked' : ''} ${d && !S.owned[n] ? 'disabled title="Использована в следующей иконке"' : ''}> ${base ? 'есть' : 'собрана'}</label></div>${parts}</div>`;
   }).join('') || '<div class="muted">Все иконки собраны.</div>';
   document.getElementById('iconNeedCount').textContent = acc.size ? '(' + acc.size + ')' : '';
-  document.getElementById('iconNeed').innerHTML = acc.size ? needGroupsHtml(acc) : '<div class="muted">Всё собрано.</div>';
+  document.getElementById('iconNeed').innerHTML = acc.size ? needGroupsHtml(acc, got) : '<div class="muted">Всё собрано.</div>';
 }
 iconSel.onchange = () => { iconState().target = iconSel.value; save(); renderIcons(); };
 document.getElementById('iconHide').onchange = e => { iconState().hideDone = e.target.checked; save(); renderIcons(); };
+document.getElementById('iconNeed').addEventListener('click', e => {
+  const b = e.target.closest('[data-inc],[data-dec]'); if (!b) return;
+  const n = b.dataset.inc || b.dataset.dec, S = iconState();
+  const ok = bump((ICON_NEED.get(n) || []).filter(x => x.part), k => S.ppart[k], (k, v) => { if (v) S.ppart[k] = v; else delete S.ppart[k]; }, k => S.parts[k] = 1, b.dataset.inc ? 1 : -1);
+  if (ok) { save(); renderIcons(); }
+});
 document.getElementById('iconNeed').addEventListener('change', e => {
   const n = e.target.dataset.need; if (!n) return;
   const S = iconState();
-  (ICON_NEED.get(n) || []).forEach(x => { if (x.icon) S.owned[x.icon] = 1; else S.parts[x.part] = 1; });
+  (ICON_NEED.get(n) || []).forEach(x => { if (x.icon) S.owned[x.icon] = 1; else { S.parts[x.part] = 1; delete S.ppart[x.part]; } });
   save(); renderIcons();
   msg(`Отмечено «есть»: ${n}`);
 });
@@ -1118,6 +1157,7 @@ document.getElementById('iconSteps').addEventListener('click', e => {
   const c = e.target.closest('[data-ipart]'); if (!c || e.target.closest('a')) return;
   const S = iconState(), k = c.dataset.ipart;
   if (S.parts[k]) delete S.parts[k]; else S.parts[k] = 1;
+  delete S.ppart[k];
   save(); renderIcons();
 });
 renderIcons();
@@ -1250,7 +1290,7 @@ function applyBuild(b) {
   const eq = {};
   for (const s of SLOTS) if (b.equipped && b.equipped[s] && byName.has(b.equipped[s])) eq[s] = b.equipped[s];
   state.equipped = eq; state.hero = HEROS.some(h => h.id === b.hero) ? b.hero : '';
-  state.checked = b.checked || {}; state.alt = b.alt || {};
+  state.checked = b.checked || {}; state.partial = b.partial || {}; state.alt = b.alt || {};
   if (b.icons) state.icons = b.icons;
   if ('inv' in b) state.inv = b.inv;
   heroSel.value = state.hero; save(); renderBuilder(); renderIcons(); renderChar();
