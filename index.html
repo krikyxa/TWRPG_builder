@@ -197,6 +197,17 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .spell{background:#1b1b1b;border-radius:4px;padding:6px 8px;margin-bottom:6px;font-size:14px}
 .spell b{font-weight:normal}
 .sec-t{color:var(--accent);margin:14px 0 4px;font-size:15px;border-bottom:1px solid #3a3a3a;padding-bottom:3px}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.filters select{max-width:100%}
+.cmpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cmpbar label{display:flex;gap:6px;align-items:center;flex:1;min-width:200px;color:var(--accent);font-weight:bold}
+.cmpbar input{flex:1;min-width:0}
+.cmpg{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr);gap:0 14px;font-size:14px}
+.cmpg>div{padding:5px 4px;border-bottom:1px solid #2e2e2e}
+.cmpl{color:var(--muted)}
+.cmpc.win{color:#7fdc7f;font-weight:bold}
+.cmph{display:flex;gap:8px;align-items:center}
+.cmpsum{margin:0 0 8px;font-size:14px;color:var(--muted)}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);font-size:13px}
 @media (max-width:980px){
  #builder{grid-template-columns:1fr;grid-template-rows:262px auto auto auto;height:auto}
@@ -363,10 +374,21 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
           <input type="search" id="iSearch" placeholder="Название или текст статов…">
           <select id="iType"></select>
           <select id="iRank"></select>
+          <select id="iSpec" title="Предметы со Speciality для выбранного класса"></select>
+          <button class="btn" id="iCmpBtn" title="Сравнить два предмета">⚖ Сравнить</button>
         </div>
         <div class="scroll" id="iList"></div>
       </div>
       <div class="box detail" id="iDetail"><div class="muted">Выберите предмет слева.</div></div>
+      <div class="box detail" id="iCmp" style="display:none">
+        <div class="cmpbar">
+          <label>A <input type="text" id="cmpA" list="cmpNames" placeholder="Предмет A…"></label>
+          <button class="btn" id="cmpSwap" title="Поменять местами">⇄</button>
+          <label>B <input type="text" id="cmpB" list="cmpNames" placeholder="Предмет B…"></label>
+        </div>
+        <div id="cmpOut"></div>
+        <datalist id="cmpNames"></datalist>
+      </div>
     </div>
   </section>
 </main>
@@ -1237,15 +1259,28 @@ document.getElementById('iType').innerHTML = '<option value="">Все типы</
 const GRADE_ORDER = ['Normal', 'Magic', 'Rare', 'Deltirama', 'Neptinos', 'Gnosis', 'Alteia', 'Arcana'];
 const RANKS = [...new Set(ITEMS.map(gradeLabel).filter(Boolean))].sort((a, b) => (GRADE_ORDER.indexOf(a) + 1 || 99) - (GRADE_ORDER.indexOf(b) + 1 || 99));
 document.getElementById('iRank').innerHTML = '<option value="">Любой грейд</option>' + RANKS.map(t => `<option>${esc(t)}</option>`).join('');
+/* ---- Speciality filter (by class) ---- */
+const CLASS_SET = new Set(HEROS.map(h => h.heroClass));
+const SPEC_BY_CLASS = new Map();
+const addSpec = (c, n) => { if (!SPEC_BY_CLASS.has(c)) SPEC_BY_CLASS.set(c, new Set()); SPEC_BY_CLASS.get(c).add(n); };
+HEROS.forEach(h => (h.spec || []).forEach(sp => { const n = String(sp).split(' - ')[0].trim(); if (byName.has(n)) addSpec(h.heroClass, n); }));
+ITEMS.forEach(it => asArr(it.stats && it.stats.spec).forEach(x => {
+  const t = String(Array.isArray(x) ? x[1] : x), m = t.match(/^(.+?)\s+[-–]\s/);
+  if (m) m[1].split(/\s*[\/,&]\s*/).map(c => c.trim()).filter(c => CLASS_SET.has(c)).forEach(c => addSpec(c, it.name));
+}));
+document.getElementById('iSpec').innerHTML = '<option value="">Speciality: любой класс</option>' + [...SPEC_BY_CLASS.keys()].sort().map(c => `<option value="${esc(c)}">Speciality: ${esc(c)} (${SPEC_BY_CLASS.get(c).size})</option>`).join('');
+/* ---- compare state ---- */
+let cmpMode = false, cmp = [null, null], cmpNext = 0;
 let curItem = null;
 function renderItemList() {
   const q = document.getElementById('iSearch').value.trim().toLowerCase();
   const t = document.getElementById('iType').value, r = document.getElementById('iRank').value;
-  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) &&
+  const spSet = SPEC_BY_CLASS.get(document.getElementById('iSpec').value) || null;
+  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) && (!spSet || spSet.has(i.name)) &&
     (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.stats || '').toLowerCase().includes(q)))
     .sort((a, b) => (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
   document.getElementById('iList').innerHTML = list.map(i =>
-    `<div class="lrow ${i === curItem ? 'sel' : ''}" data-sel-item="${esc(i.name)}" data-item="${esc(i.name)}">${icon(i.name, 'md')}
+    `<div class="lrow ${(cmpMode ? cmp.includes(i) : i === curItem) ? 'sel' : ''}" data-sel-item="${esc(i.name)}" data-item="${esc(i.name)}">${icon(i.name, 'md')}
      <span style="color:${col(i.color)}">${esc(i.name)}</span><span class="meta">${[i.level ? 'Lv ' + i.level : '', esc(gradeLabel(i))].filter(Boolean).join(' · ')}<br>${esc(i.type)}</span></div>`).join('') +
     '' || '<div class="muted">Ничего не найдено.</div>';
 }
@@ -1260,7 +1295,9 @@ function recipeTree(name, qty, depth) {
 function selectItem(name) {
   const it = byName.get(name); if (!it) return;
   curItem = it;
+  setCmp(false);
   let h = itemCard(it, true);
+  h += `<div style="margin:8px 0 0"><button class="btn" data-cmp-add="${esc(it.name)}">⚖ Сравнить с другим предметом</button></div>`;
   const slot = slotOf(it);
   if (slot) h += `<div style="margin:10px 0"><button class="btn" data-equip="${esc(it.name)}">Надеть (${SLOT_LABEL[slot]})</button></div>`;
   if (it.notes) h += `<div class="muted" style="font-size:14px">${asArr(it.notes).map(esc).join('<br>')}</div>`;
@@ -1270,13 +1307,80 @@ function selectItem(name) {
   document.getElementById('iDetail').innerHTML = h;
   document.getElementById('iDetail').scrollTop = 0;
   if (curItem && !document.getElementById('iList').querySelector(`[data-sel-item="${CSS.escape(name)}"]`)) {
-    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = '';
+    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = ''; document.getElementById('iSpec').value = '';
   }
   renderItemList();
   document.querySelector(`#iList [data-sel-item="${CSS.escape(name)}"]`)?.scrollIntoView({block: 'nearest'});
 }
-['iSearch','iType','iRank'].forEach(id => document.getElementById(id).addEventListener('input', renderItemList));
-document.getElementById('iList').addEventListener('click', e => { const r = e.target.closest('[data-sel-item]'); if (r) selectItem(r.dataset.selItem); });
+['iSearch','iType','iRank','iSpec'].forEach(id => document.getElementById(id).addEventListener('input', renderItemList));
+document.getElementById('iList').addEventListener('click', e => { const r = e.target.closest('[data-sel-item]'); if (!r) return; if (cmpMode) cmpPick(r.dataset.selItem); else selectItem(r.dataset.selItem); });
+
+/* ---- compare two items ---- */
+document.getElementById('cmpNames').innerHTML = [...new Set(ITEMS.map(i => i.name))].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
+const LOWER_BETTER = ['dtpercent', 'revivaltimepercent'];
+const fmtVal = (k, v) => k.includes('percent') ? +parseFloat((v * 100).toFixed(2)) + '%' : k.includes('multiplier') ? +parseFloat(v.toFixed(4)) + 'x' : String(+parseFloat(v.toFixed(4)));
+function setCmp(on) {
+  cmpMode = on;
+  document.getElementById('iCmp').style.display = on ? '' : 'none';
+  document.getElementById('iDetail').style.display = on ? 'none' : '';
+  document.getElementById('iCmpBtn').classList.toggle('on', on);
+  if (on) syncCmp(); else renderItemList();
+}
+function cmpPick(name) {
+  const it = byName.get(name); if (!it) return;
+  const i = !cmp[0] ? 0 : !cmp[1] ? 1 : cmpNext;
+  cmp[i] = it; cmpNext = 1 - i; syncCmp();
+}
+function syncCmp() {
+  document.getElementById('cmpA').value = cmp[0] ? cmp[0].name : '';
+  document.getElementById('cmpB').value = cmp[1] ? cmp[1].name : '';
+  renderCmp(); renderItemList();
+}
+function renderCmp() {
+  const out = document.getElementById('cmpOut'), [a, b] = cmp;
+  if (!a && !b) { out.innerHTML = '<div class="muted">Выберите два предмета: введите название в полях выше или кликайте по списку слева (первый клик — A, второй — B, дальше заменяются по очереди).</div>'; return; }
+  const rows = [];
+  const row = (label, x, y, cx = '', cy = '') => rows.push(`<div class="cmpl">${label}</div><div class="cmpc ${cx}">${x}</div><div class="cmpc ${cy}">${y}</div>`);
+  const head = it => it ? `<div class="cmph" data-item="${esc(it.name)}">${icon(it.name, 'md')}<div><div style="color:${col(it.color)}">${esc(it.name)}</div><div class="muted" style="font-size:12px">${esc([gradeLabel(it), it.type, it.level ? 'Lv ' + it.level : ''].filter(Boolean).join(' · '))}</div></div></div>` : '<span class="muted">— не выбран —</span>';
+  row('', head(a), head(b));
+  const sa = (a && a.stats) || {}, sb = (b && b.stats) || {};
+  const keys = [...new Set([...Object.keys(sa), ...Object.keys(sb)])].filter(k => !TEXT_STATS[k] && (typeof sa[k] === 'number' || typeof sb[k] === 'number'))
+    .sort((x, y) => { const ix = STAT_ORDER.indexOf(x), iy = STAT_ORDER.indexOf(y); return (ix < 0 ? 999 : ix) - (iy < 0 ? 999 : iy); });
+  let wa = 0, wb = 0;
+  for (const k of keys) {
+    const va = sa[k], vb = sb[k], na = va || 0, nb = vb || 0;
+    let ca = '', cb = '', d = '';
+    if (a && b && na !== nb) {
+      const aWin = LOWER_BETTER.includes(k) ? na < nb : na > nb;
+      if (aWin) { wa++; ca = 'win'; } else { wb++; cb = 'win'; }
+      const diff = nb - na;
+      d = ` <span class="muted" style="font-size:12px;font-weight:normal">(${diff > 0 ? '+' : '−'}${esc(fmtVal(k, Math.abs(diff)))})</span>`;
+    }
+    row(esc(STAT_LABEL[k] || k), va == null ? '—' : esc(fmtVal(k, va)), (vb == null ? '—' : esc(fmtVal(k, vb))) + d, ca, cb);
+  }
+  const lines = (it, k) => it ? asArr(it.stats && it.stats[k]).map(x => esc(Array.isArray(x) ? x[1] : x)) : [];
+  const ul = l => l.length ? '<ul style="margin:0;padding-left:16px;font-size:13px">' + l.map(t => `<li>${t}</li>`).join('') + '</ul>' : '—';
+  for (const k of ['passive', 'active', 'spec']) {
+    const la = lines(a, k), lb = lines(b, k);
+    if (la.length || lb.length) row(esc(TEXT_STATS[k]), ul(la), ul(lb));
+  }
+  const dropOf = it => it && it.dropped_by ? it.dropped_by.map(esc).join(', ') : '';
+  if (dropOf(a) || dropOf(b)) row('Падает с', dropOf(a) || '—', dropOf(b) || '—');
+  const buyOf = it => it && buyPrice(it) ? esc(buyPrice(it)) : '';
+  if (buyOf(a) || buyOf(b)) row('Покупка', buyOf(a) || '—', buyOf(b) || '—');
+  const sum = a && b ? `<div class="cmpsum">По числовым статам лучше A: <b style="color:#7fdc7f">${wa}</b> · лучше B: <b style="color:#7fdc7f">${wb}</b></div>` : '';
+  out.innerHTML = sum + `<div class="cmpg">${rows.join('')}</div>`;
+}
+document.getElementById('iCmpBtn').onclick = () => setCmp(!cmpMode);
+document.getElementById('cmpSwap').onclick = () => { cmp.reverse(); syncCmp(); };
+['cmpA', 'cmpB'].forEach((id, k) => document.getElementById(id).addEventListener('input', e => {
+  const v = e.target.value.trim(), it = byName.get(v);
+  if (it || !v) { cmp[k] = it || null; renderCmp(); renderItemList(); }
+}));
+document.getElementById('iDetail').addEventListener('click', e => {
+  const b = e.target.closest('[data-cmp-add]'); if (!b) return;
+  cmp = [byName.get(b.dataset.cmpAdd), null]; cmpNext = 1; setCmp(true);
+});
 document.getElementById('iDetail').addEventListener('click', e => {
   const b = e.target.closest('[data-equip]'); if (!b) return;
   const it = byName.get(b.dataset.equip), s = slotOf(it);
