@@ -208,6 +208,13 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .cmpc.win{color:#7fdc7f;font-weight:bold}
 .cmph{display:flex;gap:8px;align-items:center}
 .cmpsum{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.statf{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sfchip{display:inline-flex;align-items:center;gap:5px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:12px;padding:2px 8px;font-size:13px}
+.sfchip b{color:var(--accent);cursor:pointer;min-width:14px;text-align:center;user-select:none}
+.sfchip a{color:var(--muted);cursor:pointer;text-decoration:none}
+.sfchip a:hover{color:#e66}
+.sfclear{color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}
+.smeta{display:block;max-width:170px;white-space:normal;text-align:right;color:var(--accent)}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);font-size:13px}
 @media (max-width:980px){
  #builder{grid-template-columns:1fr;grid-template-rows:262px auto auto auto;height:auto}
@@ -376,6 +383,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
           <select id="iRank"></select>
           <select id="iSpec" title="Предметы со Speciality для выбранного класса"></select>
           <button class="btn" id="iCmpBtn" title="Сравнить два предмета">⚖ Сравнить</button>
+          <div class="statf">
+            <select id="iStatSign" title="Условие для характеристики"><option value="+">＋ больше 0</option><option value="-">− меньше 0</option><option value="0">∅ нет стата</option></select>
+            <select id="iStatSel" title="Добавить характеристику в фильтр"></select>
+            <select id="iStatMode" style="display:none"><option value="all">все условия</option><option value="any">любое условие</option></select>
+            <span id="iStatChips" style="display:contents"></span>
+          </div>
         </div>
         <div class="scroll" id="iList"></div>
       </div>
@@ -1271,17 +1284,18 @@ ITEMS.forEach(it => asArr(it.stats && it.stats.spec).forEach(x => {
 document.getElementById('iSpec').innerHTML = '<option value="">Speciality: любой класс</option>' + [...SPEC_BY_CLASS.keys()].sort().map(c => `<option value="${esc(c)}">Speciality: ${esc(c)} (${SPEC_BY_CLASS.get(c).size})</option>`).join('');
 /* ---- compare state ---- */
 let cmpMode = false, cmp = [null, null], cmpNext = 0;
+let statF = [], statAny = false;
 let curItem = null;
 function renderItemList() {
   const q = document.getElementById('iSearch').value.trim().toLowerCase();
   const t = document.getElementById('iType').value, r = document.getElementById('iRank').value;
   const spSet = SPEC_BY_CLASS.get(document.getElementById('iSpec').value) || null;
-  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) && (!spSet || spSet.has(i.name)) &&
+  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) && (!spSet || spSet.has(i.name)) && statMatch(i) &&
     (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.stats || '').toLowerCase().includes(q)))
-    .sort((a, b) => (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
+    .sort((a, b) => statSort(a, b) || (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
   document.getElementById('iList').innerHTML = list.map(i =>
     `<div class="lrow ${(cmpMode ? cmp.includes(i) : i === curItem) ? 'sel' : ''}" data-sel-item="${esc(i.name)}" data-item="${esc(i.name)}">${icon(i.name, 'md')}
-     <span style="color:${col(i.color)}">${esc(i.name)}</span><span class="meta">${[i.level ? 'Lv ' + i.level : '', esc(gradeLabel(i))].filter(Boolean).join(' · ')}<br>${esc(i.type)}</span></div>`).join('') +
+     <span style="color:${col(i.color)}">${esc(i.name)}</span><span class="meta">${[i.level ? 'Lv ' + i.level : '', esc(gradeLabel(i))].filter(Boolean).join(' · ')}<br>${esc(i.type)}${statMeta(i)}</span></div>`).join('') +
     '' || '<div class="muted">Ничего не найдено.</div>';
 }
 function recipeTree(name, qty, depth) {
@@ -1307,13 +1321,67 @@ function selectItem(name) {
   document.getElementById('iDetail').innerHTML = h;
   document.getElementById('iDetail').scrollTop = 0;
   if (curItem && !document.getElementById('iList').querySelector(`[data-sel-item="${CSS.escape(name)}"]`)) {
-    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = ''; document.getElementById('iSpec').value = '';
+    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = ''; document.getElementById('iSpec').value = ''; statF = []; renderStatChips();
   }
   renderItemList();
   document.querySelector(`#iList [data-sel-item="${CSS.escape(name)}"]`)?.scrollIntoView({block: 'nearest'});
 }
 ['iSearch','iType','iRank','iSpec'].forEach(id => document.getElementById(id).addEventListener('input', renderItemList));
 document.getElementById('iList').addEventListener('click', e => { const r = e.target.closest('[data-sel-item]'); if (!r) return; if (cmpMode) cmpPick(r.dataset.selItem); else selectItem(r.dataset.selItem); });
+
+/* ---- stat filter (+str, +Skill Damage, -Damage Reduction ...) ---- */
+const STAT_GROUPS = new Map();   // label -> Set(keys)
+ITEMS.forEach(it => Object.keys(it.stats || {}).forEach(k => {
+  if (TEXT_STATS[k] || typeof it.stats[k] !== 'number') return;
+  const l = STAT_LABEL[k] || k;
+  if (!STAT_GROUPS.has(l)) STAT_GROUPS.set(l, new Set());
+  STAT_GROUPS.get(l).add(k);
+}));
+const statIdx = l => Math.min(...[...STAT_GROUPS.get(l)].map(k => { const n = STAT_ORDER.indexOf(k); return n < 0 ? 999 : n; }));
+const STAT_LABELS = [...STAT_GROUPS.keys()].sort((a, b) => statIdx(a) - statIdx(b) || a.localeCompare(b));
+document.getElementById('iStatSel').innerHTML = '<option value="">＋ Характеристика…</option>' + STAT_LABELS.map(l => {
+  const ks = [...STAT_GROUPS.get(l)].filter(k => k.toLowerCase() !== l.toLowerCase().replace(/[ \/-]/g, ''));
+  return `<option value="${esc(l)}">${esc(l)}${ks.length ? ' (' + esc(ks.join(', ')) + ')' : ''}</option>`;
+}).join('');
+const valsFor = (it, l) => [...STAT_GROUPS.get(l)].filter(k => typeof (it.stats || {})[k] === 'number').map(k => [k, it.stats[k]]);
+const sumOf = (it, l) => valsFor(it, l).reduce((s, [, x]) => s + x, 0);
+function condOk(it, c) {
+  const v = valsFor(it, c.label);
+  return c.sign === '+' ? v.some(([, x]) => x > 0) : c.sign === '-' ? v.some(([, x]) => x < 0) : !v.some(([, x]) => x);
+}
+const statMatch = it => !statF.length || (statAny ? statF.some(c => condOk(it, c)) : statF.every(c => condOk(it, c)));
+function statSort(a, b) {
+  const c = statF.find(c => c.sign !== '0'); if (!c) return 0;
+  return c.sign === '+' ? sumOf(b, c.label) - sumOf(a, c.label) : sumOf(a, c.label) - sumOf(b, c.label);
+}
+function statMeta(it) {
+  const parts = [];
+  for (const c of statF) if (c.sign !== '0') for (const [k, x] of valsFor(it, c.label)) if (x) parts.push(fmtStat(k, x));
+  return parts.length ? `<span class="smeta">${esc(parts.join(', '))}</span>` : '';
+}
+function renderStatChips() {
+  const SG = {'+': '＋', '-': '−', '0': '∅'};
+  document.getElementById('iStatChips').innerHTML = statF.map((c, n) =>
+    `<span class="sfchip"><b data-sf-sign="${n}" title="Нажмите, чтобы сменить: больше 0 / меньше 0 / нет стата">${SG[c.sign]}</b> ${esc(c.label)} <a data-sf-del="${n}" title="Убрать">×</a></span>`).join('') +
+    (statF.length ? '<a class="sfclear" data-sf-clear title="Сбросить все характеристики">сбросить</a>' : '');
+  document.getElementById('iStatMode').style.display = statF.length > 1 ? '' : 'none';
+}
+document.getElementById('iStatSel').onchange = e => {
+  const l = e.target.value; if (!l) return;
+  const sign = document.getElementById('iStatSign').value, ex = statF.find(c => c.label === l);
+  if (ex) ex.sign = sign; else statF.push({label: l, sign});
+  e.target.value = ''; renderStatChips(); renderItemList();
+};
+document.getElementById('iStatMode').onchange = e => { statAny = e.target.value === 'any'; renderItemList(); };
+document.getElementById('iStatChips').addEventListener('click', e => {
+  const s = e.target.closest('[data-sf-sign]'), d = e.target.closest('[data-sf-del]');
+  if (s) { const c = statF[+s.dataset.sfSign]; c.sign = c.sign === '+' ? '-' : c.sign === '-' ? '0' : '+'; }
+  else if (d) statF.splice(+d.dataset.sfDel, 1);
+  else if (e.target.closest('[data-sf-clear]')) statF = [];
+  else return;
+  renderStatChips(); renderItemList();
+});
+renderStatChips();
 
 /* ---- compare two items ---- */
 document.getElementById('cmpNames').innerHTML = [...new Set(ITEMS.map(i => i.name))].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
