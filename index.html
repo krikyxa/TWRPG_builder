@@ -176,7 +176,7 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .card ul{margin:2px 0;padding-left:18px}
 
 /* bosses / items */
-.split{display:grid;grid-template-columns:330px 1fr;gap:12px;height:72vh;min-height:520px}
+.split{display:grid;grid-template-columns:500px 1fr;gap:12px;height:72vh;min-height:520px}
 .split>.box{display:flex;flex-direction:column;min-height:0}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
 .filters input[type=search]{flex:1;min-width:140px}
@@ -215,6 +215,11 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .sfchip a:hover{color:#e66}
 .sfclear{color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}
 .smeta{display:block;max-width:170px;white-space:normal;text-align:right;color:var(--accent)}
+.tchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tchips .tc{background:#2a2a2a;border:1px solid #3a3a3a;color:var(--muted);font:inherit;font-size:13px;padding:2px 10px;border-radius:12px;cursor:pointer}
+.tchips .tc:hover{border-color:var(--accent)}
+.tchips .tc.on{color:var(--text);border-color:var(--accent);background:#3a3322}
+.tchips .tsep{color:#555;margin:0 2px}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);font-size:13px}
 @media (max-width:980px){
  #builder{grid-template-columns:1fr;grid-template-rows:262px auto auto auto;height:auto}
@@ -379,14 +384,15 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
       <div class="box">
         <div class="filters">
           <input type="search" id="iSearch" placeholder="Название или текст статов…">
-          <select id="iType"></select>
+          <select id="iType" style="display:none"></select>
+          <div class="tchips" id="iTypeChips"></div>
           <select id="iRank"></select>
           <select id="iSpec" title="Предметы со Speciality для выбранного класса"></select>
           <button class="btn" id="iCmpBtn" title="Сравнить два предмета">⚖ Сравнить</button>
           <div class="statf">
-            <select id="iStatSign" title="Условие для характеристики"><option value="+">＋ больше 0</option><option value="-">− меньше 0</option><option value="0">∅ нет стата</option></select>
+            <select id="iStatSign" title="Условие для характеристики"><option value="+" title="Стат больше 0">＋</option><option value="-" title="Стат меньше 0">−</option><option value="0" title="Стата нет">∅</option></select>
             <select id="iStatSel" title="Добавить характеристику в фильтр"></select>
-            <select id="iStatMode" style="display:none"><option value="all">все условия</option><option value="any">любое условие</option></select>
+            <button class="btn" id="iStatMode" style="display:none" title="Как сочетать условия: И — выполняются все, ИЛИ — достаточно любого">И</button>
             <span id="iStatChips" style="display:contents"></span>
           </div>
         </div>
@@ -1285,12 +1291,13 @@ document.getElementById('iSpec').innerHTML = '<option value="">Speciality: лю�
 /* ---- compare state ---- */
 let cmpMode = false, cmp = [null, null], cmpNext = 0;
 let statF = [], statAny = false;
+let typeSel = new Set();
 let curItem = null;
 function renderItemList() {
   const q = document.getElementById('iSearch').value.trim().toLowerCase();
   const t = document.getElementById('iType').value, r = document.getElementById('iRank').value;
   const spSet = SPEC_BY_CLASS.get(document.getElementById('iSpec').value) || null;
-  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) && (!spSet || spSet.has(i.name)) && statMatch(i) &&
+  const list = ITEMS.filter(i => (!t || i.type === t) && (!r || gradeLabel(i) === r) && (!spSet || spSet.has(i.name)) && statMatch(i) && typeOk(i) &&
     (!q || i.name.toLowerCase().includes(q) || JSON.stringify(i.stats || '').toLowerCase().includes(q)))
     .sort((a, b) => statSort(a, b) || (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
   document.getElementById('iList').innerHTML = list.map(i =>
@@ -1321,7 +1328,7 @@ function selectItem(name) {
   document.getElementById('iDetail').innerHTML = h;
   document.getElementById('iDetail').scrollTop = 0;
   if (curItem && !document.getElementById('iList').querySelector(`[data-sel-item="${CSS.escape(name)}"]`)) {
-    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = ''; document.getElementById('iSpec').value = ''; statF = []; renderStatChips();
+    document.getElementById('iSearch').value = ''; document.getElementById('iType').value = ''; document.getElementById('iRank').value = ''; document.getElementById('iSpec').value = ''; statF = []; renderStatChips(); typeSel.clear(); renderTypeChips();
   }
   renderItemList();
   document.querySelector(`#iList [data-sel-item="${CSS.escape(name)}"]`)?.scrollIntoView({block: 'nearest'});
@@ -1339,10 +1346,7 @@ ITEMS.forEach(it => Object.keys(it.stats || {}).forEach(k => {
 }));
 const statIdx = l => Math.min(...[...STAT_GROUPS.get(l)].map(k => { const n = STAT_ORDER.indexOf(k); return n < 0 ? 999 : n; }));
 const STAT_LABELS = [...STAT_GROUPS.keys()].sort((a, b) => statIdx(a) - statIdx(b) || a.localeCompare(b));
-document.getElementById('iStatSel').innerHTML = '<option value="">＋ Характеристика…</option>' + STAT_LABELS.map(l => {
-  const ks = [...STAT_GROUPS.get(l)].filter(k => k.toLowerCase() !== l.toLowerCase().replace(/[ \/-]/g, ''));
-  return `<option value="${esc(l)}">${esc(l)}${ks.length ? ' (' + esc(ks.join(', ')) + ')' : ''}</option>`;
-}).join('');
+document.getElementById('iStatSel').innerHTML = '<option value="">＋ Характеристика…</option>' + STAT_LABELS.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
 const valsFor = (it, l) => [...STAT_GROUPS.get(l)].filter(k => typeof (it.stats || {})[k] === 'number').map(k => [k, it.stats[k]]);
 const sumOf = (it, l) => valsFor(it, l).reduce((s, [, x]) => s + x, 0);
 function condOk(it, c) {
@@ -1372,7 +1376,7 @@ document.getElementById('iStatSel').onchange = e => {
   if (ex) ex.sign = sign; else statF.push({label: l, sign});
   e.target.value = ''; renderStatChips(); renderItemList();
 };
-document.getElementById('iStatMode').onchange = e => { statAny = e.target.value === 'any'; renderItemList(); };
+document.getElementById('iStatMode').onclick = e => { statAny = !statAny; e.target.textContent = statAny ? 'ИЛИ' : 'И'; renderItemList(); };
 document.getElementById('iStatChips').addEventListener('click', e => {
   const s = e.target.closest('[data-sf-sign]'), d = e.target.closest('[data-sf-del]');
   if (s) { const c = statF[+s.dataset.sfSign]; c.sign = c.sign === '+' ? '-' : c.sign === '-' ? '0' : '+'; }
@@ -1382,6 +1386,44 @@ document.getElementById('iStatChips').addEventListener('click', e => {
   renderStatChips(); renderItemList();
 });
 renderStatChips();
+
+/* ---- item type chips (Helm / Armor / Sword / Bow ...) ---- */
+const TYPE_GROUPS = [
+  {k: 'helm', l: 'Helm', t: ['Headwear', 'headwear']},
+  {k: 'armor', l: 'Armor', t: ['Armor']},
+  {k: 'wings', l: 'Wings', t: ['Wings']},
+  {k: 'acc', l: 'Accessory', t: ['Accessory']},
+  {k: 'sword', l: 'Sword', t: ['Weapon (Melee)']},
+  {k: 'bow', l: 'Bow', t: ['Weapon (Bow)']},
+  {k: 'staff', l: 'Staff', t: ['Weapon (Staff)']},
+  {k: 'gun', l: 'Gun', t: ['Weapon (Gun)']},
+  {k: 'bag', l: 'Bag', t: ['Weapon (Bag)']},
+  {k: 'shared', l: 'Shared', t: ['Weapon (Shared)']},
+];
+const WEAPON_KEYS = ['sword', 'bow', 'staff', 'gun', 'bag', 'shared'];
+const GROUPED_TYPES = new Set(TYPE_GROUPS.flatMap(g => g.t));
+TYPE_GROUPS.push({k: 'other', l: 'Прочее', t: TYPES.filter(t => !GROUPED_TYPES.has(t))});
+const typeOk = it => !typeSel.size || TYPE_GROUPS.some(g => typeSel.has(g.k) && g.t.includes(it.type));
+function renderTypeChips() {
+  const allW = WEAPON_KEYS.every(k => typeSel.has(k));
+  const btn = (k, l, on, title) => `<button class="tc ${on ? 'on' : ''}" data-tc="${k}" title="${esc(title || '')}">${esc(l)}</button>`;
+  let h = btn('', 'Все', !typeSel.size);
+  for (const g of TYPE_GROUPS) {
+    if (g.k === 'sword') h += '<span class="tsep">|</span>' + btn('weapons', 'Оружие', allW, 'Любое оружие');
+    if (g.k === 'other') h += '<span class="tsep">|</span>';
+    h += btn(g.k, g.l, typeSel.has(g.k), g.t.join(', '));
+  }
+  document.getElementById('iTypeChips').innerHTML = h;
+}
+document.getElementById('iTypeChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-tc]'); if (!b) return;
+  const k = b.dataset.tc;
+  if (k === '') typeSel.clear();
+  else if (k === 'weapons') { const all = WEAPON_KEYS.every(x => typeSel.has(x)); WEAPON_KEYS.forEach(x => all ? typeSel.delete(x) : typeSel.add(x)); }
+  else if (typeSel.has(k)) typeSel.delete(k); else typeSel.add(k);
+  renderTypeChips(); renderItemList();
+});
+renderTypeChips();
 
 /* ---- compare two items ---- */
 document.getElementById('cmpNames').innerHTML = [...new Set(ITEMS.map(i => i.name))].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
