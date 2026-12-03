@@ -46,7 +46,7 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .slot .ic{width:50px;height:50px;cursor:pointer;position:relative}
 .slot .ic.empty{border:1px dashed #666;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#777;font-size:22px}
 .x{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#fff;color:var(--red);border:1.5px solid var(--red);font:bold 11px/12px Arial,sans-serif;text-align:center;cursor:pointer}
-#clearAll{position:absolute;right:6px;top:6px;background:#fff;color:var(--red);border:1px solid #000;border-radius:10px;font:13px Arial,sans-serif;padding:2px 9px;cursor:pointer}
+#clearAll{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:#fff;color:var(--red);border:1px solid #000;border-radius:10px;font:13px Arial,sans-serif;padding:2px 9px;cursor:pointer}
 .icon{width:50px;height:50px;border:1px solid #000;background:#202020 center/contain no-repeat;display:inline-block;flex:none;position:relative}
 .icon.sm{width:22px;height:22px}
 .icon.md{width:34px;height:34px}
@@ -58,6 +58,15 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .plist li{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px;font-size:14px}
 .plist li .icon{margin-top:2px}
 .eff{border-top:1px solid #444;margin-top:8px;padding-top:6px;font-size:14px}
+.lang{margin-left:auto;display:flex;gap:4px;align-self:center}
+.lang button{background:#2f2f2f;color:var(--muted);border:1px solid #555;border-radius:4px;padding:3px 9px;font:13px Arial,sans-serif;cursor:pointer}
+.lang button:hover{border-color:var(--accent)}
+.lang button.on{color:var(--accent);border-color:var(--accent)}
+.altlbl{position:absolute;left:76px;top:0;width:34px;text-align:center;font:11px Arial,sans-serif;color:var(--muted)}
+.aic{position:absolute;left:76px;top:19px;width:34px;height:34px;cursor:pointer}
+.aic.empty{border:1px dashed #666;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#777;font-size:18px}
+.aic .x{top:-6px;right:-6px;width:14px;height:14px;font-size:10px;line-height:11px}
+.tagalt{font:11px Arial,sans-serif;background:#4d3a12;color:#ffd77a;border-radius:3px;padding:0 4px}
 
 /* builds toolbar */
 #buildsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:var(--panel2);border-radius:4px;padding:8px 12px}
@@ -235,30 +244,34 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
 <header>
   <h1>TWRPG Builder</h1>
   <nav>
-    <button data-page="builder" class="on">Билдер</button>
-    <button data-page="bosses">Боссы и дроп</button>
-    <button data-page="items">Предметы</button>
-    <button data-page="char">Персонаж</button>
-    <button data-page="icons">Иконки</button>
+    <button data-page="builder" class="on" data-i18n="navBuilder">Билдер</button>
+    <button data-page="bosses" data-i18n="navBosses">Боссы и дроп</button>
+    <button data-page="items" data-i18n="navItems">Предметы</button>
+    <button data-page="char" data-i18n="navChar">Персонаж</button>
+    <button data-page="icons" data-i18n="navIcons">Иконки</button>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ru" title="Русский">RU</button>
+    <button type="button" data-lang="en" title="English">EN</button>
+  </div>
 </header>
 <main>
   <!-- ===== Builder ===== -->
   <section class="page on" id="p-builder">
     <div id="buildsBar">
-      <span class="lbl">Сборки:</span>
+      <span class="lbl" data-i18n="builds">Сборки:</span>
       <span id="activeInd"></span>
-      <input id="buildName" placeholder="Название сборки" maxlength="60">
-      <button class="btn" id="bSave">Сохранить</button>
+      <input id="buildName" data-i18n-ph="buildName" placeholder="Название сборки" maxlength="60">
+      <button class="btn" id="bSave" data-i18n="save">Сохранить</button>
       <span class="sep"></span>
       <select id="buildList"></select>
-      <button class="btn" id="bLoad">Загрузить</button>
-      <button class="btn" id="bDel">Удалить</button>
+      <button class="btn" id="bLoad" data-i18n="load">Загрузить</button>
+      <button class="btn" id="bDel" data-i18n="delete">Удалить</button>
       <span class="sep"></span>
-      <button class="btn" id="bCopy" title="Код сборки можно отправить другу или сохранить себе">Скопировать код</button>
-      <button class="btn" id="bPaste">Вставить код</button>
+      <button class="btn" id="bCopy" data-i18n-title="copyTitle" data-i18n="copyCode">Скопировать код</button>
+      <button class="btn" id="bPaste" data-i18n="pasteCode">Вставить код</button>
       <span id="bMsg"></span>
-      <div id="codeRow"><textarea id="codeText" placeholder="Вставьте сюда код сборки (начинается с TWB1:)"></textarea><button class="btn" id="bApply">Применить</button></div>
+      <div id="codeRow"><textarea id="codeText" data-i18n-ph="pasteHere" placeholder="Вставьте сюда код сборки (начинается с TWB1:)"></textarea><button class="btn" id="bApply" data-i18n="apply">Применить</button></div>
     </div>
     <div id="builder">
       <div class="box" id="figure">
@@ -284,11 +297,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
       <div class="box" id="crafting">
         <h2>Crafting</h2>
         <div class="ctabs">
-          <button class="tab on" data-ctab="tree">Дерево крафта</button>
-          <button class="tab" data-ctab="need">Что добыть <span id="needCount" class="muted"></span></button>
+          <button class="tab on" data-ctab="tree" data-i18n="treeTab">Дерево крафта</button>
+          <button class="tab" data-ctab="need"><span data-i18n="needTab">Что добыть</span> <span id="needCount" class="muted"></span></button>
           <span class="sp"></span>
-          <button class="btn" id="expandAll">Развернуть всё</button>
-          <button class="btn" id="collapseAll">Свернуть всё</button>
+          <button class="btn" id="expandAll" data-i18n="expandAll">Развернуть всё</button>
+          <button class="btn" id="collapseAll" data-i18n="collapseAll">Свернуть всё</button>
         </div>
         <div class="scroll">
           <ul class="tree root" id="craftTree"></ul>
@@ -303,32 +316,32 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
     <div class="split">
       <div class="box">
         <div class="filters">
-          <input type="search" id="bSearch" placeholder="Босс, локация или предмет из дропа…">
+          <input type="search" id="bSearch" data-i18n-ph="bossSearch" placeholder="Босс, локация или предмет из дропа…">
           <select id="bType">
-            <option value="Boss">Только боссы</option>
-            <option value="">Все (боссы, мобы, миньоны)</option>
+            <option value="Boss" data-i18n="bossesOnly">Только боссы</option>
+            <option value="" data-i18n="allMobs">Все (боссы, мобы, миньоны)</option>
           </select>
         </div>
         <div class="scroll" id="bList"></div>
       </div>
-      <div class="box detail" id="bDetail"><div class="muted">Выберите босса слева.</div></div>
+      <div class="box detail" id="bDetail"><div class="muted" data-i18n="pickBoss">Выберите босса слева.</div></div>
     </div>
   </section>
 
   <!-- ===== Items ===== -->
   <section class="page" id="p-char">
     <div class="ibar" id="charBar">
-      <label class="btn" style="cursor:pointer">Загрузить файл сохранения (.txt)<input type="file" id="invFile" accept=".txt,text/plain" hidden></label>
-      <button class="btn" id="invPasteBtn">Вставить текст</button>
+      <label class="btn" style="cursor:pointer"><span data-i18n="loadSave">Загрузить файл сохранения (.txt)</span><input type="file" id="invFile" accept=".txt,text/plain" hidden></label>
+      <button class="btn" id="invPasteBtn" data-i18n="pasteText">Вставить текст</button>
       <span id="charInfo" class="muted"></span>
       <span class="sp" style="flex:1"></span>
-      <button class="btn" id="invClear" hidden>Удалить данные персонажа</button>
+      <button class="btn" id="invClear" hidden data-i18n="delChar">Удалить данные персонажа</button>
     </div>
     <div id="invPasteRow" style="display:none;gap:8px;margin-bottom:10px">
-      <textarea id="invText" style="flex:1;height:110px;background:#111;color:var(--text);border:1px solid #444;border-radius:4px;font:12px monospace;padding:6px" placeholder="Вставьте сюда содержимое файла сохранения (строки call Preload( ... ))"></textarea>
-      <button class="btn" id="invApply">Применить</button>
+      <textarea id="invText" data-i18n-ph="pasteSave" style="flex:1;height:110px;background:#111;color:var(--text);border:1px solid #444;border-radius:4px;font:12px monospace;padding:6px" placeholder="Вставьте сюда содержимое файла сохранения (строки call Preload( ... ))"></textarea>
+      <button class="btn" id="invApply" data-i18n="apply">Применить</button>
     </div>
-    <div id="charEmpty" class="box muted">Загрузите файл сохранения персонажа из игры (тот, где есть «Hero Inventory», «Bag», «Storage») — здесь появится персонаж с текущими вещами, сравнение со сборкой из «Билдера» и весь инвентарь. Коды загрузки (-load) из файла не сохраняются.</div>
+    <div id="charEmpty" class="box muted" data-i18n="charEmpty">Загрузите файл сохранения персонажа из игры (тот, где есть «Hero Inventory», «Bag», «Storage») — здесь появится персонаж с текущими вещами, сравнение со сборкой из «Билдера» и весь инвентарь. Коды загрузки (-load) из файла не сохраняются.</div>
     <div id="charGrid" class="cgrid" hidden>
       <div class="cleft">
         <div class="box fig2" id="figure2">
@@ -340,27 +353,27 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
         </svg>
           <div id="slots2"></div>
         </div>
-        <div class="box"><h2>Надето сейчас</h2><div id="curList"></div></div>
+        <div class="box"><h2 data-i18n="curWorn">Надето сейчас</h2><div id="curList"></div></div>
       </div>
       <div class="box ccmp">
-        <h2>Сейчас ↔ Сборка</h2>
+        <h2 data-i18n="nowVsBuild">Сейчас ↔ Сборка</h2>
         <div class="cbtns">
-          <button class="btn" id="invToBuild" title="Заменить вещи в «Билдере» текущими вещами персонажа">Перенести надетое в билдер</button>
-          <button class="btn" id="invMark" title="Отметить «есть» в дереве крафта и на вкладке «Иконки» всё, что лежит в инвентаре">Отметить имеющееся в крафте</button>
+          <button class="btn" id="invToBuild" data-i18n-title="toBuilderT" data-i18n="toBuilder">Перенести надетое в билдер</button>
+          <button class="btn" id="invMark" data-i18n-title="markOwnedT" data-i18n="markOwned">Отметить имеющееся в крафте</button>
         </div>
         <div class="scroll" id="cmpBody"></div>
       </div>
       <div class="box cinv">
-        <h2>Инвентарь</h2>
+        <h2 data-i18n="inventory">Инвентарь</h2>
         <div class="ctabs" id="invTabs">
-          <button class="tab on" data-inv="all">Всё</button>
-          <button class="tab" data-inv="hero">Герой</button>
-          <button class="tab" data-inv="bag">Сумка</button>
-          <button class="tab" data-inv="storage">Склад</button>
-          <button class="tab" data-inv="build">Для сборки</button>
-          <button class="tab" data-inv="icons">Для иконок</button>
+          <button class="tab on" data-inv="all" data-i18n="tabAll">Всё</button>
+          <button class="tab" data-inv="hero" data-i18n="tabHero">Герой</button>
+          <button class="tab" data-inv="bag" data-i18n="tabBag">Сумка</button>
+          <button class="tab" data-inv="storage" data-i18n="tabStorage">Склад</button>
+          <button class="tab" data-inv="build" data-i18n="tabBuild">Для сборки</button>
+          <button class="tab" data-inv="icons" data-i18n="tabIcons">Для иконок</button>
         </div>
-        <input type="search" id="invSearch" placeholder="Поиск…" style="margin-bottom:6px">
+        <input type="search" id="invSearch" data-i18n-ph="search" placeholder="Поиск…" style="margin-bottom:6px">
         <div class="scroll" id="invList"></div>
       </div>
     </div>
@@ -368,14 +381,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
 
   <section class="page" id="p-icons">
     <div class="ibar">
-      <span>Цель:</span> <select id="iconTarget"></select>
+      <span data-i18n="target">Цель:</span> <select id="iconTarget"></select>
       <span id="iconTotal" class="muted"></span>
-      <label class="muted"><input type="checkbox" id="iconHide"> скрыть собранные</label>
-      <span class="muted" style="font-size:13px">Клик по вещи в рецепте — отметить «есть». «Собрана» у иконки — отмечает её и все предыдущие.</span>
+      <label class="muted"><input type="checkbox" id="iconHide"> <span data-i18n="hideDone">скрыть собранные</span></label>
+      <span class="muted" style="font-size:13px" data-i18n="iconHint">Клик по вещи в рецепте — отметить «есть». «Собрана» у иконки — отмечает её и все предыдущие.</span>
     </div>
     <div class="isplit">
       <div class="box scroll" id="iconSteps"></div>
-      <div class="box" style="display:flex;flex-direction:column;min-height:0"><h2>Что добыть <span id="iconNeedCount" class="muted"></span></h2><div class="scroll" id="iconNeed" style="flex:1"></div></div>
+      <div class="box" style="display:flex;flex-direction:column;min-height:0"><h2><span data-i18n="needTab">Что добыть</span> <span id="iconNeedCount" class="muted"></span></h2><div class="scroll" id="iconNeed" style="flex:1"></div></div>
     </div>
   </section>
 
@@ -383,27 +396,27 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
     <div class="split">
       <div class="box">
         <div class="filters">
-          <input type="search" id="iSearch" placeholder="Название или текст статов…">
+          <input type="search" id="iSearch" data-i18n-ph="itemSearch" placeholder="Название или текст статов…">
           <select id="iType" style="display:none"></select>
           <div class="tchips" id="iTypeChips"></div>
           <select id="iRank"></select>
-          <select id="iSpec" title="Предметы со Speciality для выбранного класса"></select>
-          <button class="btn" id="iCmpBtn" title="Сравнить два предмета">⚖ Сравнить</button>
+          <select id="iSpec" data-i18n-title="specTitle"></select>
+          <button class="btn" id="iCmpBtn" data-i18n-title="cmpTitle" data-i18n="cmpBtn">⚖ Сравнить</button>
           <div class="statf">
-            <select id="iStatSign" title="Условие для характеристики"><option value="+" title="Стат больше 0">＋</option><option value="-" title="Стат меньше 0">−</option><option value="0" title="Стата нет">∅</option></select>
-            <select id="iStatSel" title="Добавить характеристику в фильтр"></select>
-            <button class="btn" id="iStatMode" style="display:none" title="Как сочетать условия: И — выполняются все, ИЛИ — достаточно любого">И</button>
+            <select id="iStatSign" data-i18n-title="condTitle"><option value="+" data-i18n-title="gt0">＋</option><option value="-" data-i18n-title="lt0">−</option><option value="0" data-i18n-title="no0">∅</option></select>
+            <select id="iStatSel" data-i18n-title="addStatT"></select>
+            <button class="btn" id="iStatMode" style="display:none" data-i18n-title="modeTitle">И</button>
             <span id="iStatChips" style="display:contents"></span>
           </div>
         </div>
         <div class="scroll" id="iList"></div>
       </div>
-      <div class="box detail" id="iDetail"><div class="muted">Выберите предмет слева.</div></div>
+      <div class="box detail" id="iDetail"><div class="muted" data-i18n="pickItem">Выберите предмет слева.</div></div>
       <div class="box detail" id="iCmp" style="display:none">
         <div class="cmpbar">
-          <label>A <input type="text" id="cmpA" list="cmpNames" placeholder="Предмет A…"></label>
-          <button class="btn" id="cmpSwap" title="Поменять местами">⇄</button>
-          <label>B <input type="text" id="cmpB" list="cmpNames" placeholder="Предмет B…"></label>
+          <label>A <input type="text" id="cmpA" list="cmpNames" data-i18n-ph="itemA" placeholder="Предмет A…"></label>
+          <button class="btn" id="cmpSwap" data-i18n-title="swap" title="Поменять местами">⇄</button>
+          <label>B <input type="text" id="cmpB" list="cmpNames" data-i18n-ph="itemB" placeholder="Предмет B…"></label>
         </div>
         <div id="cmpOut"></div>
         <datalist id="cmpNames"></datalist>
@@ -411,10 +424,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
     </div>
   </section>
 </main>
-<footer>Данные: <a href="https://github.com/sfarmani/twrpg-info" target="_blank" rel="noopener">sfarmani/twrpg-info</a>, иконки: <a href="https://github.com/sfarmani/twicons" target="_blank" rel="noopener">sfarmani/twicons</a>. Текущая сборка и сохранённые сборки хранятся в этом браузере; чтобы перенести сборку на другое устройство или отправить другу — «Скопировать код».</footer>
+<footer data-i18n-html="footer">Данные: <a href="https://github.com/sfarmani/twrpg-info" target="_blank" rel="noopener">sfarmani/twrpg-info</a>, иконки: <a href="https://github.com/sfarmani/twicons" target="_blank" rel="noopener">sfarmani/twicons</a>. Текущая сборка и сохранённые сборки хранятся в этом браузере; чтобы перенести сборку на другое устройство или отправить другу — «Скопировать код».</footer>
 
 <div id="picker"><div class="dlg">
-  <div class="top"><input type="search" id="pickSearch" placeholder="Поиск…"><button class="btn" id="pickClose">Закрыть</button></div>
+  <div class="top"><input type="search" id="pickSearch" data-i18n-ph="search" placeholder="Поиск…"><button class="btn" id="pickClose" data-i18n="close">Закрыть</button></div>
   <div id="pickList"></div>
 </div></div>
 <div id="tip"></div>
@@ -422,6 +435,181 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
 <script>/*DATA*/</script>
 <script>
 (() => {
+/* ---------- i18n (RU / EN) ---------- */
+const I18N = {
+ru: {
+  navBuilder: 'Билдер', navBosses: 'Боссы и дроп', navItems: 'Предметы', navChar: 'Персонаж', navIcons: 'Иконки',
+  builds: 'Сборки:', buildName: 'Название сборки', buildNameAs: 'Сохранить как… (новое имя)', save: 'Сохранить', load: 'Загрузить', delete: 'Удалить', reallyDelete: 'Точно удалить?',
+  copyCode: 'Скопировать код', copyTitle: 'Код сборки можно отправить другу или сохранить себе',
+  pasteCode: 'Вставить код', pasteHere: 'Вставьте сюда код сборки (начинается с TWB1:)', apply: 'Применить',
+  treeTab: 'Дерево крафта', needTab: 'Что добыть', expandAll: 'Развернуть всё', collapseAll: 'Свернуть всё',
+  bossSearch: 'Босс, локация или предмет из дропа…', bossesOnly: 'Только боссы', allMobs: 'Все (боссы, мобы, миньоны)', pickBoss: 'Выберите босса слева.',
+  loadSave: 'Загрузить файл сохранения (.txt)', pasteText: 'Вставить текст', delChar: 'Удалить данные персонажа',
+  chooseAlt: 'Выбрать альтернативный предмет (Alt)', equipAlt: 'Надеть как Alt',
+  carried: (n, name) => `Сохранено отметок «есть»: ${n} (из «${name}»)`,
+  pasteSave: 'Вставьте сюда содержимое файла сохранения (строки call Preload( ... ))',
+  charEmpty: 'Загрузите файл сохранения персонажа из игры (тот, где есть «Hero Inventory», «Bag», «Storage») — здесь появится персонаж с текущими вещами, сравнение со сборкой из «Билдера» и весь инвентарь. Коды загрузки (-load) из файла не сохраняются.',
+  curWorn: 'Надето сейчас', nowVsBuild: 'Сейчас ↔ Сборка',
+  toBuilder: 'Перенести надетое в билдер', toBuilderT: 'Заменить вещи в «Билдере» текущими вещами персонажа',
+  markOwned: 'Отметить имеющееся в крафте', markOwnedT: 'Отметить «есть» в дереве крафта и на вкладке «Иконки» всё, что лежит в инвентаре',
+  inventory: 'Инвентарь', tabAll: 'Всё', tabHero: 'Герой', tabBag: 'Сумка', tabStorage: 'Склад', tabBuild: 'Для сборки', tabIcons: 'Для иконок',
+  search: 'Поиск…', target: 'Цель:', hideDone: 'скрыть собранные',
+  iconHint: 'Клик по вещи в рецепте — отметить «есть». «Собрана» у иконки — отмечает её и все предыдущие.',
+  itemSearch: 'Название или текст статов…', specTitle: 'Предметы со Speciality для выбранного класса',
+  cmpBtn: '⚖ Сравнить', cmpTitle: 'Сравнить два предмета',
+  condTitle: 'Условие для характеристики', gt0: 'Стат больше 0', lt0: 'Стат меньше 0', no0: 'Стата нет',
+  addStatT: 'Добавить характеристику в фильтр', modeTitle: 'Как сочетать условия: И — выполняются все, ИЛИ — достаточно любого',
+  and: 'И', or: 'ИЛИ', pickItem: 'Выберите предмет слева.',
+  itemA: 'Предмет A…', itemB: 'Предмет B…', swap: 'Поменять местами', close: 'Закрыть',
+  footer: 'Данные: <a href="https://github.com/sfarmani/twrpg-info" target="_blank" rel="noopener">sfarmani/twrpg-info</a>, иконки: <a href="https://github.com/sfarmani/twicons" target="_blank" rel="noopener">sfarmani/twicons</a>. Текущая сборка и сохранённые сборки хранятся в этом браузере; чтобы перенести сборку на другое устройство или отправить другу — «Скопировать код».',
+
+  saved: '✓ сохранено', anyHero: 'Любой герой', weapons: 'Оружие', remove: 'Снять', choose: 'Выбрать предмет',
+  newBuildStarted: n => `Начата новая сборка. «${n}» осталась в списке без изменений.`,
+  statsEmpty: 'Наденьте предметы — здесь появится сумма статов.',
+  effLine: m => `С учётом All Stats и Main Stat (${m}):`,
+  compTitle: 'Собрано компонентов для крафта', alreadyHave: 'Уже есть', oneOf: 'Одно из:',
+  orWord: 'или', minusOne: 'Минус один', plusOne: 'Выбил ещё один', gotIt: 'Выбил — отметить «есть»',
+  treeEmpty: 'Наденьте предмет — здесь будет дерево крафта. Отмечайте галочкой то, что уже есть.',
+  allCollected: 'Всё собрано.', equipItem: 'Наденьте предмет.',
+  buyAll: 'Если покупать всё, что продаётся за монеты:', pcs: n => `${n} шт.`,
+  buyOnly: 'Только покупка у Collector', craftedGrp: 'Крафтятся', craftedHint: '— рецепт по клику на название', other: 'Прочее',
+  markedOwned: n => `Отмечено «есть»: ${n}`,
+  showingAll: 'Показаны все типы оружия. ', hiddenN: (n, c) => `Скрыто ${n}: не подходит герою ${c}. `,
+  onlyFit: 'Только подходящие', showAll: 'Показать все', removeItem: '— Снять предмет —', nothing: 'Ничего не найдено.',
+  invHero: 'Герой', invBag: 'Сумка', invStorage: 'Склад',
+  noItems: 'В тексте не нашлось списка предметов (Hero Inventory / Bag / Storage).',
+  charLoaded: 'Персонаж загружен', notInDbN: 'не найдено в базе', notInDb: 'Нет в базе',
+  movedToBuilder: 'Текущие вещи перенесены в билдер как новая сборка', keepParen: n => ` («${n}» осталась без изменений)`,
+  markedN: n => `Отмечено «есть»: ${n} (дерево крафта и иконки).`, noMatches: 'Новых совпадений с инвентарём не нашлось.',
+  version: 'версия', alsoInHero: 'Ещё в инвентаре героя',
+  colSlot: 'Слот', colNow: 'Сейчас', colBuild: 'Сборка', colStat: 'Стат', colDiff: 'Разница', worn: 'надето',
+  planEmpty: 'Сборка в «Билдере» пустая — соберите её или нажмите «Перенести надетое в билдер».',
+  unmarked: n => `Есть в инвентаре, но ещё не отмечено: ${n} шт. — нажмите «Отметить имеющееся в крафте».`,
+  tIn: 'в сборке ✓', tInT: 'Уже отмечено «есть» в дереве крафта билдера',
+  tFor: 'для сборки', tForT: 'Пойдёт в сборку — будет отмечено кнопкой «Отметить имеющееся в крафте»',
+  tIc: 'иконки ✓', tIcT: 'Уже отмечено на вкладке «Иконки»',
+  tForIc: 'для иконок', tForIcT: 'Пойдёт в иконки — будет отмечено кнопкой «Отметить имеющееся в крафте»',
+  empty: 'Пусто.',
+  steps: 'шагов', iconsDone: 'Собрано иконок', buyColon: 'Покупка:',
+  prevIcon: 'Предыдущая иконка — отмечается в своём шаге', readyCraft: 'можно крафтить', usedNext: 'Использована в следующей иконке',
+  have: 'есть', built: 'собрана', allIcons: 'Все иконки собраны.',
+  lvl: 'Уровень', cat: 'Категория', where: 'Где', cond: 'Условия', summon: 'Призыв', limit: 'Лимит', respawn: 'Респаун', min: 'мин', timer: 'Таймер', sec: 'с', duration: 'Длительность',
+  linkWord: 'ссылка', drops: 'Дроп', bossStats: 'Характеристики', empowered: 'Усиленная версия', abilities: 'Способности', cd: 'КД', minions: 'Миньоны',
+  qo: '«', qc: '»',
+  allTypes: 'Все типы', anyGrade: 'Любой грейд', specAny: 'Speciality: любой класс',
+  cmpWith: 'Сравнить с другим предметом', equip: 'Надеть', droppedBy: 'Падает с', recipe: 'Рецепт', usedIn: 'Используется в',
+  recipeColon: 'Рецепт:', droppedByColon: 'Падает с:',
+  statOpt: 'Характеристика…', signTitle: 'Нажмите, чтобы сменить: больше 0 / меньше 0 / нет стата', removeStat: 'Убрать',
+  clearStats: 'Сбросить все характеристики', clear: 'сбросить',
+  allChip: 'Все', weaponsChip: 'Оружие', anyWeapon: 'Любое оружие',
+  cmpEmpty: 'Выберите два предмета: введите название в полях выше или кликайте по списку слева (первый клик — A, второй — B, дальше заменяются по очереди).',
+  notSel: '— не выбран —', buyLabel: 'Покупка', cmpBetterA: 'По числовым статам лучше A', cmpBetterB: 'лучше B',
+  noSaved: '— нет сохранённых —', autoTitle: 'Изменения сохраняются в эту сборку автоматически',
+  detach: 'отвязать', detachTitle: 'Дальнейшие изменения не будут попадать в эту сборку', notSaved: 'не сохранена',
+  detached: n => `Сборка «${n}» отвязана — изменения больше в неё не пишутся.`,
+  buildWord: 'Сборка', dateLocale: 'ru-RU',
+  equipFirst: 'Сначала наденьте хотя бы один предмет.',
+  savedB: n => `Сохранено: «${n}»`, noStorage: 'Браузер не даёт сохранять — используйте «Скопировать код».',
+  noBuildSel: 'Нет выбранной сборки.', loadedB: n => `Загружено: «${n}» — изменения сохраняются в неё автоматически`,
+  deletedB: n => `Удалено: «${n}»`, buildEmpty: 'Сборка пустая.',
+  codeCopied: 'Код скопирован — отправьте его другу.', copyManual: 'Скопируйте код из поля ниже (Ctrl+C).',
+  codeLoaded: 'Сборка загружена из кода. Нажмите «Сохранить», чтобы оставить её у себя.',
+  codeBad: 'Не получилось прочитать код — проверьте, что он скопирован целиком.',
+  storageOff: 'Этот браузер не сохраняет данные страницы — используйте «Скопировать код».'
+},
+en: {
+  navBuilder: 'Builder', navBosses: 'Bosses & drops', navItems: 'Items', navChar: 'Character', navIcons: 'Icons',
+  builds: 'Builds:', buildName: 'Build name', buildNameAs: 'Save as… (new name)', save: 'Save', load: 'Load', delete: 'Delete', reallyDelete: 'Really delete?',
+  copyCode: 'Copy code', copyTitle: 'You can send the build code to a friend or keep it for yourself',
+  pasteCode: 'Paste code', pasteHere: 'Paste a build code here (starts with TWB1:)', apply: 'Apply',
+  treeTab: 'Crafting tree', needTab: 'To obtain', expandAll: 'Expand all', collapseAll: 'Collapse all',
+  bossSearch: 'Boss, location or dropped item…', bossesOnly: 'Bosses only', allMobs: 'All (bosses, mobs, minions)', pickBoss: 'Select a boss on the left.',
+  loadSave: 'Load save file (.txt)', pasteText: 'Paste text', delChar: 'Delete character data',
+  chooseAlt: 'Choose an alternative item (Alt)', equipAlt: 'Equip as Alt',
+  carried: (n, name) => `Kept ${n} “owned” mark${n === 1 ? '' : 's'} from “${name}”`,
+  pasteSave: 'Paste the save file contents here (call Preload( ... ) lines)',
+  charEmpty: 'Load your character’s save file from the game (the one containing “Hero Inventory”, “Bag” and “Storage”). Your character with current gear, a comparison with the build from the Builder and the whole inventory will appear here. Load codes (-load) are not kept from the file.',
+  curWorn: 'Currently worn', nowVsBuild: 'Now ↔ Build',
+  toBuilder: 'Move worn gear to Builder', toBuilderT: 'Replace the Builder’s gear with the character’s current gear',
+  markOwned: 'Mark owned in crafting', markOwnedT: 'Mark everything in your inventory as owned in the crafting tree and on the Icons tab',
+  inventory: 'Inventory', tabAll: 'All', tabHero: 'Hero', tabBag: 'Bag', tabStorage: 'Storage', tabBuild: 'For build', tabIcons: 'For icons',
+  search: 'Search…', target: 'Target:', hideDone: 'hide completed',
+  iconHint: 'Click an item in a recipe to mark it as owned. “Crafted” on an icon marks it and all previous ones.',
+  itemSearch: 'Name or stat text…', specTitle: 'Items with Speciality for the selected class',
+  cmpBtn: '⚖ Compare', cmpTitle: 'Compare two items',
+  condTitle: 'Stat condition', gt0: 'Stat greater than 0', lt0: 'Stat less than 0', no0: 'No such stat',
+  addStatT: 'Add a stat to the filter', modeTitle: 'How to combine conditions: AND — all must match, OR — any one is enough',
+  and: 'AND', or: 'OR', pickItem: 'Select an item on the left.',
+  itemA: 'Item A…', itemB: 'Item B…', swap: 'Swap', close: 'Close',
+  footer: 'Data: <a href="https://github.com/sfarmani/twrpg-info" target="_blank" rel="noopener">sfarmani/twrpg-info</a>, icons: <a href="https://github.com/sfarmani/twicons" target="_blank" rel="noopener">sfarmani/twicons</a>. The current build and saved builds are stored in this browser; to move a build to another device or send it to a friend, use “Copy code”.',
+
+  saved: '✓ saved', anyHero: 'Any hero', weapons: 'Weapons', remove: 'Remove', choose: 'Choose item',
+  newBuildStarted: n => `Started a new build. “${n}” is left in the list unchanged.`,
+  statsEmpty: 'Equip items — the stat totals will appear here.',
+  effLine: m => `Including All Stats and Main Stat (${m}):`,
+  compTitle: 'Craft components collected', alreadyHave: 'Already owned', oneOf: 'One of:',
+  orWord: 'or', minusOne: 'Minus one', plusOne: 'Got one more', gotIt: 'Dropped — mark as owned',
+  treeEmpty: 'Equip an item — the crafting tree will appear here. Tick what you already have.',
+  allCollected: 'Everything is collected.', equipItem: 'Equip an item.',
+  buyAll: 'If you buy everything sold for coins:', pcs: n => `${n} pcs.`,
+  buyOnly: 'Buy only from the Collector', craftedGrp: 'Crafted', craftedHint: '— click a name to see the recipe', other: 'Other',
+  markedOwned: n => `Marked as owned: ${n}`,
+  showingAll: 'Showing all weapon types. ', hiddenN: (n, c) => `${n} hidden: not usable by ${c}. `,
+  onlyFit: 'Only compatible', showAll: 'Show all', removeItem: '— Remove item —', nothing: 'Nothing found.',
+  invHero: 'Hero', invBag: 'Bag', invStorage: 'Storage',
+  noItems: 'No item list (Hero Inventory / Bag / Storage) found in the text.',
+  charLoaded: 'Character loaded', notInDbN: 'not found in database', notInDb: 'Not in database',
+  movedToBuilder: 'Current gear moved to the Builder as a new build', keepParen: n => ` (“${n}” left unchanged)`,
+  markedN: n => `Marked as owned: ${n} (crafting tree and icons).`, noMatches: 'No new matches with your inventory.',
+  version: 'version', alsoInHero: 'Also in hero inventory',
+  colSlot: 'Slot', colNow: 'Now', colBuild: 'Build', colStat: 'Stat', colDiff: 'Diff', worn: 'worn',
+  planEmpty: 'The build in the Builder is empty — put one together or click “Move worn gear to Builder”.',
+  unmarked: n => `In your inventory but not marked yet: ${n} pcs. — click “Mark owned in crafting”.`,
+  tIn: 'in build ✓', tInT: 'Already marked as owned in the Builder’s crafting tree',
+  tFor: 'for build', tForT: 'Goes into the build — will be marked by the “Mark owned in crafting” button',
+  tIc: 'icons ✓', tIcT: 'Already marked on the Icons tab',
+  tForIc: 'for icons', tForIcT: 'Goes into the icons — will be marked by the “Mark owned in crafting” button',
+  empty: 'Empty.',
+  steps: 'steps', iconsDone: 'Icons completed', buyColon: 'Buy:',
+  prevIcon: 'Previous icon — marked in its own step', readyCraft: 'ready to craft', usedNext: 'Used in the next icon',
+  have: 'owned', built: 'crafted', allIcons: 'All icons completed.',
+  lvl: 'Level', cat: 'Category', where: 'Location', cond: 'Conditions', summon: 'Summon', limit: 'Limit', respawn: 'Respawn', min: 'min', timer: 'Timer', sec: 's', duration: 'Duration',
+  linkWord: 'link', drops: 'Drops', bossStats: 'Stats', empowered: 'Empowered version', abilities: 'Abilities', cd: 'CD', minions: 'Minions',
+  qo: '“', qc: '”',
+  allTypes: 'All types', anyGrade: 'Any grade', specAny: 'Speciality: any class',
+  cmpWith: 'Compare with another item', equip: 'Equip', droppedBy: 'Dropped by', recipe: 'Recipe', usedIn: 'Used in',
+  recipeColon: 'Recipe:', droppedByColon: 'Dropped by:',
+  statOpt: 'Stat…', signTitle: 'Click to change: greater than 0 / less than 0 / none', removeStat: 'Remove',
+  clearStats: 'Clear all stat filters', clear: 'clear',
+  allChip: 'All', weaponsChip: 'Weapons', anyWeapon: 'Any weapon',
+  cmpEmpty: 'Pick two items: type a name in the fields above or click the list on the left (first click — A, second — B, then they are replaced in turn).',
+  notSel: '— not selected —', buyLabel: 'Buy', cmpBetterA: 'Numeric stats — A wins', cmpBetterB: 'B wins',
+  noSaved: '— no saved builds —', autoTitle: 'Changes are saved to this build automatically',
+  detach: 'detach', detachTitle: 'Further changes will not go into this build', notSaved: 'not saved',
+  detached: n => `Build “${n}” detached — changes are no longer written to it.`,
+  buildWord: 'Build', dateLocale: 'en-GB',
+  equipFirst: 'Equip at least one item first.',
+  savedB: n => `Saved: “${n}”`, noStorage: 'The browser won’t let us save — use “Copy code”.',
+  noBuildSel: 'No build selected.', loadedB: n => `Loaded: “${n}” — changes are saved to it automatically`,
+  deletedB: n => `Deleted: “${n}”`, buildEmpty: 'The build is empty.',
+  codeCopied: 'Code copied — send it to a friend.', copyManual: 'Copy the code from the field below (Ctrl+C).',
+  codeLoaded: 'Build loaded from code. Click “Save” to keep it.',
+  codeBad: 'Could not read the code — make sure it was copied in full.',
+  storageOff: 'This browser doesn’t persist page data — use “Copy code”.'
+}
+};
+let LANG = (() => { try { return JSON.parse(localStorage.getItem('twb_lang')) === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; } })();
+const tr = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.ru[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+const setOpts = (id, html) => { const el = document.getElementById(id), v = el.value; el.innerHTML = html; if (v) el.value = v; };
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = tr(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = tr(el.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = tr(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = tr(el.dataset.i18nTitle));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+}
+applyStatic();
 const D = window.TW_DATA;
 const ITEMS = D.items, BOSSES = D.bosses, HEROS = D.heros;
 const byName = new Map(ITEMS.map(i => [i.name, i]));
@@ -444,6 +632,14 @@ const SLOT_TYPES = {
   wing:['Wings'], ring:['Accessory']
 };
 const SLOT_POS = {wing:{x:-58,y:8}, head:{x:8,y:8}, body:{x:0,y:92}, weapon:{x:-88,y:176}, ring:{x:88,y:176}};
+// builder figure: every slot has room for the small "Alt" cell on its right
+const SLOT_POS_B = {wing:{x:-95,y:8}, head:{x:0,y:8}, body:{x:0,y:92}, weapon:{x:-100,y:176}, ring:{x:70,y:176}};
+const altKey = s => s + '+';                                   // crafting-tree key of a slot's alternative item
+const eqGet = (s, alt) => alt ? state.altEq[s] : state.equipped[s];
+// every item of the build in display order: main item, then its Alt
+const buildUnits = () => { const u = []; for (const s of SLOTS) {
+  if (state.equipped[s]) u.push({key: s, slot: s, name: state.equipped[s], alt: false});
+  if (state.altEq[s]) u.push({key: altKey(s), slot: s, name: state.altEq[s], alt: true}); } return u; };
 const STAT_ORDER = ["damage","armor","hp","hpregen","mp","mpregen","mainstat","str","agi","int","allstat","movespeed","movespeedpercent","aadamagepercent","affinitydarkpercent","affinityearthpercent","affinityflamepercent","affinitylightpercent","affinityiwpercent","affinitywlpercent","allaffinitypercent","affinitywaterpercent","affinitywindpercent","attackspeedpercent","critchancepercent","critmultiplier","dodgechancepercent","drpercent","dt","dtpercent","damagedealtpercent","procdamagepercent","expgainpercent","healingpercent","healreceivedpercent","mdpercent","periodicdamagepercent","revivaltimepercent","skilldamagepercent"];
 const STAT_LABEL = {affinitydarkpercent:"Dark Affinity",affinityearthpercent:"Earth Affinity",affinityflamepercent:"Fire Affinity",affinitylightpercent:"Light Affinity",affinityiwpercent:"Ice/Water Affinity",affinitywlpercent:"Wind/Lightning Affinity",allaffinitypercent:"All Affinity",affinitywaterpercent:"Water Affinity",affinitywindpercent:"Wind Affinity",agi:"Agility",allstat:"All Stats",armor:"Armor",aadamagepercent:"Auto-attack Damage",attackspeedpercent:"Attack Speed",critchancepercent:"Critical Chance",critmultiplier:"Critical Multiplier",damage:"Damage",dodgechancepercent:"Dodge Chance",drpercent:"Damage Reduction",dt:"Damage Reduction",dtpercent:"Damage Taken",damagedealtpercent:"Damage Dealt",procdamagepercent:"Proc Damage",expgainpercent:"Experience Gain",healingpercent:"Healing",healreceivedpercent:"Healing Received",hp:"Health",hpregen:"Health Regeneration",int:"Intelligence",mainstat:"Main Stat",mdpercent:"Magic Defense",movespeed:"Movement Speed",movespeedpercent:"Movement Speed",mp:"Mana",mpregen:"Mana Regeneration",periodicdamagepercent:"Periodic Damage",revivaltimepercent:"Revival Time",skilldamagepercent:"Skill Damage",str:"Strength"};
 const TEXT_STATS = {passive:'Passive', active:'Active', spec:'Specialty'};
@@ -521,9 +717,9 @@ function itemCard(it, full = false) {
   if (it.description) h += `<div class="desc">${esc(it.description)}</div>`;
   h += statsHtml(it.stats);
   if (it.level) h += `<div class="lvl">Level ${esc(it.level)}</div>`;
-  if (buyPrice(it) && !full) h += `<div class="sec muted">Покупка: ${esc(buyPrice(it))}</div>`;
-  else if (it.recipe && !full) h += `<div class="sec muted">Рецепт: ${it.recipe.map(g => g.map(([n, q]) => esc(n) + (q > 1 ? ' ×' + q : '')).join(' / ')).join(', ')}</div>`;
-  if (it.dropped_by && !full) h += `<div class="sec muted">Падает с: ${it.dropped_by.map(b => { const r = rateFor(it, b); return esc(b) + (r != null ? ` (${pct(r)})` : ''); }).join(', ')}</div>`;
+  if (buyPrice(it) && !full) h += `<div class="sec muted">${tr('buyColon')} ${esc(buyPrice(it))}</div>`;
+  else if (it.recipe && !full) h += `<div class="sec muted">${tr('recipeColon')} ${it.recipe.map(g => g.map(([n, q]) => esc(n) + (q > 1 ? ' ×' + q : '')).join(' / ')).join(', ')}</div>`;
+  if (it.dropped_by && !full) h += `<div class="sec muted">${tr('droppedByColon')} ${it.dropped_by.map(b => { const r = rateFor(it, b); return esc(b) + (r != null ? ` (${pct(r)})` : ''); }).join(', ')}</div>`;
   if (it.notes && !full) h += `<div class="sec muted">${asArr(it.notes).map(esc).join('<br>')}</div>`;
   return h + '</div>';
 }
@@ -563,6 +759,7 @@ document.addEventListener('click', e => {
 /* =================== BUILDER =================== */
 const state = {
   equipped: store.get('equipped', {}),
+  altEq: store.get('altEq', {}),
   hero: store.get('hero', ''),
   checked: store.get('checked', {}),
   alt: store.get('alt', {}),
@@ -574,7 +771,7 @@ const state = {
 let builds = store.get('builds', {});
 let activeBuild = store.get('active', '');
 if (activeBuild && !builds[activeBuild]) activeBuild = '';
-const snapshot = () => JSON.parse(JSON.stringify({hero: state.hero, equipped: state.equipped, checked: state.checked, partial: state.partial, alt: state.alt, icons: state.icons, inv: state.inv}));
+const snapshot = () => JSON.parse(JSON.stringify({hero: state.hero, equipped: state.equipped, altEq: state.altEq, checked: state.checked, partial: state.partial, alt: state.alt, icons: state.icons, inv: state.inv}));
 const save = () => {
   for (const k in state) store.set(k, state[k]);
   if (activeBuild && builds[activeBuild]) { builds[activeBuild] = snapshot(); store.set('builds', builds); flashSaved(); }
@@ -585,7 +782,7 @@ function setActive(name) {
 }
 function flashSaved() {
   const el = document.getElementById('autoSaved'); if (!el) return;
-  el.textContent = '✓ сохранено'; clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => el.textContent = '', 1500);
+  el.textContent = tr('saved'); clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => el.textContent = '', 1500);
 }
 const heroObj = () => HEROS.find(h => h.id === state.hero);
 
@@ -596,51 +793,93 @@ function allowed(slot, it) {
   if (slot === 'weapon' && h && h.wearable && !h.wearable.includes(it.type)) return false;
   return true;
 }
-function equip(slot, name) {
-  if (name) state.equipped[slot] = name; else delete state.equipped[slot];
-  for (const k of Object.keys(state.checked)) if (k.startsWith(slot + '/')) delete state.checked[k];
-  for (const k of Object.keys(state.alt)) if (k.startsWith(slot + '/')) delete state.alt[k];
-  for (const k of Object.keys(state.partial)) if (k === slot || k.startsWith(slot + '/')) delete state.partial[k];
+// what you already own in a slot's craft tree: item name -> count (a ticked node counts as the whole item)
+function ownedPool(uk, name) {
+  const pool = new Map(), add = (n, q) => { if (q > 0) pool.set(n, (pool.get(n) || 0) + q); };
+  (function walk(n, qty, path) {
+    if (state.checked[path]) { add(n, qty); return; }
+    add(n, Math.min(state.partial[path] || 0, qty));
+    const it = byName.get(n);
+    if (craftable(it)) childPaths(it, path).forEach(([c, q, p]) => walk(c, q * qty, p));
+  })(name, 1, uk);
+  return pool;
+}
+// tick the nodes of the new item's tree that are covered by the pool; returns how many nodes got marked
+function applyPool(uk, name, pool) {
+  let marked = 0;
+  (function walk(n, qty, path) {
+    const have = pool.get(n) || 0, it = byName.get(n);
+    if (have >= qty) { pool.set(n, have - qty); state.checked[path] = 1; marked++; return; }
+    if (craftable(it)) {
+      it.recipe.forEach((g, gi) => {
+        const p = path + '/' + gi;
+        if (g.length === 1) { walk(g[0][0], g[0][1] * qty, p); return; }
+        let ai = g.findIndex(([c, q]) => (pool.get(c) || 0) >= q * qty);   // prefer the alternative you already have
+        if (ai < 0) ai = 0;
+        if (ai) state.alt[p] = ai;
+        walk(g[ai][0], g[ai][1] * qty, p + ':' + ai);
+      });
+    } else if (have > 0) { pool.set(n, 0); state.partial[path] = have; marked++; }
+  })(name, 1, uk);
+  return marked;
+}
+function equip(slot, name, alt = false) {
+  const uk = alt ? altKey(slot) : slot, tgt = alt ? state.altEq : state.equipped, old = tgt[slot];
+  if (name && name === old) return;
+  const pool = old && name ? ownedPool(uk, old) : null;   // remember progress before the old tree is wiped
+  if (name) tgt[slot] = name; else delete tgt[slot];
+  for (const m of [state.checked, state.alt, state.partial, state.open])
+    for (const k of Object.keys(m)) if (k === uk || k.startsWith(uk + '/')) delete m[k];
+  const kept = pool && pool.size ? applyPool(uk, name, pool) : 0;
   save(); renderBuilder();
+  if (kept) msg(tr('carried', kept, old));
 }
 
 // hero select
 const heroSel = document.getElementById('heroSel');
-heroSel.innerHTML = '<option value="">Любой герой</option>' +
-  [...HEROS].sort((a, b) => a.heroClass.localeCompare(b.heroClass)).map(h => `<option value="${esc(h.id)}">${esc(h.heroClass)} — ${esc(h.name)} (${esc(h.mainstat)})</option>`).join('');
-heroSel.value = state.hero;
+const fillHeroSel = () => {
+  heroSel.innerHTML = `<option value="">${tr('anyHero')}</option>` +
+    [...HEROS].sort((a, b) => a.heroClass.localeCompare(b.heroClass)).map(h => `<option value="${esc(h.id)}">${esc(h.heroClass)} — ${esc(h.name)} (${esc(h.mainstat)})</option>`).join('');
+  heroSel.value = state.hero;
+};
+fillHeroSel();
 heroSel.onchange = () => { state.hero = heroSel.value; save(); renderBuilder(); };
 
+const altRow = s => { const a = state.altEq[s]; return a
+  ? `<div class="eqrow" style="margin-left:16px"><span class="tagalt">Alt</span> <a class="link" data-item="${esc(a)}" data-pick="${s}" data-isalt="1" style="color:${col(byName.get(a)?.color)}">${esc(a)}</a></div>` : ''; };
 function renderBuilder() {
   const eq = state.equipped, h = heroObj();
   document.getElementById('eqList').innerHTML = SLOTS.map(s => {
     const n = eq[s];
-    return `<div class="eqrow">${SLOT_LABEL[s]}: ${n ? `<a class="link" data-item="${esc(n)}" data-pick="${s}" style="color:${col(byName.get(n)?.color)}">${esc(n)}</a>` : `<a class="link muted" data-pick="${s}">Not Selected</a>`}</div>`;
+    return `<div class="eqrow">${SLOT_LABEL[s]}: ${n ? `<a class="link" data-item="${esc(n)}" data-pick="${s}" style="color:${col(byName.get(n)?.color)}">${esc(n)}</a>` : `<a class="link muted" data-pick="${s}">Not Selected</a>`}</div>` + altRow(s);
   }).join('');
-  document.getElementById('heroInfo').innerHTML = h ? `${esc((h.role || []).join(', '))}<br>Оружие: ${esc((h.wearable || []).map(w => w.replace('Weapon ', '')).join(', '))}` : '';
+  document.getElementById('heroInfo').innerHTML = h ? `${esc((h.role || []).join(', '))}<br>${tr('weapons')}: ${esc((h.wearable || []).map(w => w.replace('Weapon ', '')).join(', '))}` : '';
 
   const fig = document.getElementById('figure'), W = fig.clientWidth || 290;
   document.getElementById('slots').innerHTML = SLOTS.map(s => {
-    const p = SLOT_POS[s], n = eq[s];
+    const p = SLOT_POS_B[s], n = eq[s], a = state.altEq[s];
     const left = W / 2 + p.x;
     return `<div class="slot" style="left:${left}px;top:${p.y}px"><div>${SLOT_LABEL[s]}</div>
-      ${n ? `<div class="ic" data-pick="${s}" data-item="${esc(n)}">${icon(n)}<span class="x" data-clear="${s}" title="Снять">×</span></div>`
-          : `<div class="ic empty" data-pick="${s}" title="Выбрать предмет">+</div>`}</div>`;
+      ${n ? `<div class="ic" data-pick="${s}" data-item="${esc(n)}">${icon(n)}<span class="x" data-clear="${s}" title="${tr('remove')}">×</span></div>`
+          : `<div class="ic empty" data-pick="${s}" title="${tr('choose')}">+</div>`}
+      <div class="altlbl">Alt</div>
+      ${a ? `<div class="aic" data-pick="${s}" data-isalt="1" data-item="${esc(a)}">${icon(a, 'md')}<span class="x" data-clear="${s}" data-isalt="1" title="${tr('remove')}">×</span></div>`
+          : `<div class="aic empty" data-pick="${s}" data-isalt="1" title="${tr('chooseAlt')}">+</div>`}</div>`;
   }).join('');
-  document.getElementById('clearAll').hidden = !Object.keys(eq).length;
+  document.getElementById('clearAll').hidden = !buildUnits().length;
   renderStats(); renderCraft(); if (typeof renderChar === 'function' && document.getElementById('p-char').classList.contains('on')) renderChar();
 }
 
 document.getElementById('clearAll').onclick = () => {
   const n = activeBuild; setActive('');
-  state.equipped = {}; state.checked = {}; state.partial = {}; state.alt = {}; save(); renderBuilder();
-  if (n) msg(`Начата новая сборка. «${n}» осталась в списке без изменений.`);
+  state.equipped = {}; state.altEq = {}; state.checked = {}; state.partial = {}; state.alt = {}; save(); renderBuilder();
+  if (n) msg(tr('newBuildStarted', n));
 };
 document.getElementById('p-builder').addEventListener('click', e => {
   const c = e.target.closest('[data-clear]');
-  if (c) { e.stopPropagation(); equip(c.dataset.clear, null); return; }
+  if (c) { e.stopPropagation(); equip(c.dataset.clear, null, !!c.dataset.isalt); return; }
   const p = e.target.closest('[data-pick]');
-  if (p) openPicker(p.dataset.pick);
+  if (p) openPicker(p.dataset.pick, !!p.dataset.isalt);
 });
 
 function sumStats(names) {
@@ -675,9 +914,9 @@ function renderStats() {
   }
   if (h && Object.keys(tot).length) {
     const ms = h.mainstat.toLowerCase(), base = s => (tot[s] || 0) + (tot.allstat || 0) + (s === ms ? tot.mainstat || 0 : 0);
-    out += `<div class="eff"><span class="muted">С учётом All Stats и Main Stat (${esc(h.mainstat)}):</span><br>STR ${base('str')} · AGI ${base('agi')} · INT ${base('int')}</div>`;
+    out += `<div class="eff"><span class="muted">${tr('effLine', esc(h.mainstat))}</span><br>STR ${base('str')} · AGI ${base('agi')} · INT ${base('int')}</div>`;
   }
-  document.getElementById('statsBody').innerHTML = out || '<div class="muted">Наденьте предметы — здесь появится сумма статов.</div>';
+  document.getElementById('statsBody').innerHTML = out || `<div class="muted">${tr('statsEmpty')}</div>`;
 }
 
 /* ---------- crafting tree ---------- */
@@ -691,7 +930,7 @@ function childPaths(it, path) {
   });
 }
 const craftable = it => it && it.recipe && it.recipe.length && !buyPrice(it);
-function craftNode(name, qty, path) {
+function craftNode(name, qty, path, altTag = false) {
   const it = byName.get(name);
   const checked = !!state.checked[path];
   const hasRec = craftable(it);
@@ -700,18 +939,18 @@ function craftNode(name, qty, path) {
   let prog = '';
   if (hasRec && !checked) {
     const kids = childPaths(it, path), x = kids.filter(k => state.checked[k[2]]).length;
-    prog = ` <span class="prog ${x === kids.length ? 'full' : ''}" title="Собрано компонентов для крафта">${x} / ${kids.length}</span>`;
+    prog = ` <span class="prog ${x === kids.length ? 'full' : ''}" title="${tr('compTitle')}">${x} / ${kids.length}</span>`;
   }
   let h = `<li class="${checked ? 'done' : ''}"><div class="node">
-    <input type="checkbox" data-ck="${esc(path)}" ${checked ? 'checked' : ''} title="Уже есть">
+    <input type="checkbox" data-ck="${esc(path)}" ${checked ? 'checked' : ''} title="${tr('alreadyHave')}">
     <span class="caret" data-tg="${esc(path)}">${hasRec ? (open ? '▾' : '▸') : ''}</span>
-    <span class="nm">${itemLink(name)}</span>${qty > 1 ? ` <span class="qty">×${qty}</span>` : ''}${!checked && state.partial[path] ? ` <span class="prog" title="Уже есть">${state.partial[path]} / ${qty}</span>` : ''}${price ? ` <span class="qty">(${esc(buyParts(it, qty).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : ''}${prog}</div>`;
+    <span class="nm">${itemLink(name)}</span>${altTag ? ' <span class="tagalt">Alt</span>' : ''}${qty > 1 ? ` <span class="qty">×${qty}</span>` : ''}${!checked && state.partial[path] ? ` <span class="prog" title="${tr('alreadyHave')}">${state.partial[path]} / ${qty}</span>` : ''}${price ? ` <span class="qty">(${esc(buyParts(it, qty).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : ''}${prog}</div>`;
   if (open && !checked) {
     h += '<ul class="tree">' + it.recipe.map((g, gi) => {
       const p = path + '/' + gi;
       if (g.length === 1) return craftNode(g[0][0], g[0][1] * qty, p);
       const ai = state.alt[p] || 0;
-      return `<li><div class="node muted" style="font-size:13px">Одно из:
+      return `<li><div class="node muted" style="font-size:13px">${tr('oneOf')}
         <select class="alt" data-alt="${esc(p)}">${g.map(([n], i) => `<option value="${i}" ${i == ai ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
         <ul class="tree">${craftNode(g[ai][0], g[ai][1] * qty, p + ':' + ai)}</ul></li>`;
     }).join('') + '</ul>';
@@ -729,23 +968,23 @@ function collectNeeds(name, qty, path, acc) {
 }
 function needRow(n, q, extra, got = 0) {
   const it = byName.get(n) || {}, price = buyPrice(it);
-  const alt = price ? ` <span class="src">(или ${esc(buyParts(it, q).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : '';
+  const alt = price ? ` <span class="src">(${tr('orWord')} ${esc(buyParts(it, q).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : '';
   const ctl = q > 1
-    ? `<span class="cnt"><button class="cb" data-dec="${esc(n)}" title="Минус один" ${got ? '' : 'disabled'}>−</button><b>${got}/${q}</b><button class="cb" data-inc="${esc(n)}" title="Выбил ещё один">+</button></span>`
-    : `<input type="checkbox" class="needck" data-need="${esc(n)}" title="Выбил — отметить «есть»">`;
+    ? `<span class="cnt"><button class="cb" data-dec="${esc(n)}" title="${tr('minusOne')}" ${got ? '' : 'disabled'}>−</button><b>${got}/${q}</b><button class="cb" data-inc="${esc(n)}" title="${tr('plusOne')}">+</button></span>`
+    : `<input type="checkbox" class="needck" data-need="${esc(n)}" title="${tr('gotIt')}">`;
   return `<div class="need">${ctl}<span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)} <span class="qty">×${q}</span>${extra || ''}${alt}</div>`;
 }
 function renderCraft() {
-  const eq = SLOTS.filter(s => state.equipped[s]);
+  const eq = buildUnits();
   document.getElementById('craftTree').innerHTML = eq.length
-    ? eq.map(s => craftNode(state.equipped[s], 1, s)).join('')
-    : '<li class="muted">Наденьте предмет — здесь будет дерево крафта. Отмечайте галочкой то, что уже есть.</li>';
+    ? eq.map(u => craftNode(u.name, 1, u.key, u.alt)).join('')
+    : `<li class="muted">${tr('treeEmpty')}</li>`;
   const acc = new Map();
   NEED_PATHS = new Map(); NEED_GOT = new Map();
-  eq.forEach(s => collectNeeds(state.equipped[s], 1, s, acc));
+  eq.forEach(u => collectNeeds(u.name, 1, u.key, acc));
   const wrap = document.getElementById('needWrap');
   document.getElementById('needCount').textContent = acc.size ? '(' + acc.size + ')' : '';
-  if (!acc.size) { wrap.innerHTML = eq.length ? '<div class="muted">Всё собрано.</div>' : '<div class="muted">Наденьте предмет.</div>'; return; }
+  if (!acc.size) { wrap.innerHTML = eq.length ? `<div class="muted">${tr('allCollected')}</div>` : `<div class="muted">${tr('equipItem')}</div>`; return; }
 
   wrap.innerHTML = needGroupsHtml(acc, NEED_GOT);
 }
@@ -775,19 +1014,19 @@ function needGroupsHtml(acc, got = new Map()) {
   }
   const blocks = [...sets.values()].sort((x, y) => diff(y.bosses[0]) - diff(x.bosses[0]) || y.items.size - x.items.size);
   let h = '';
-  if (coinTotal.size) h += `<div class="muted" style="font-size:13px;margin-bottom:6px">Если покупать всё, что продаётся за монеты: ${[...coinTotal].map(([c, k]) => k + ' ' + esc(curShort(c))).join(', ')}</div>`;
+  if (coinTotal.size) h += `<div class="muted" style="font-size:13px;margin-bottom:6px">${tr('buyAll')} ${[...coinTotal].map(([c, k]) => k + ' ' + esc(curShort(c))).join(', ')}</div>`;
   h += blocks.map(({bosses, items}) => {
     const rows = [...items].map(([n, q]) => {
       const it = byName.get(n), rates = bosses.map(b => rateFor(it, b));
       const shown = rates.every(r => r == null) ? '' : rates.every(r => r === rates[0]) ? pct(rates[0]) : rates.map(r => r == null ? '?' : pct(r)).join(' / ');
       return needRow(n, q, shown ? ` <span class="rate" title="${esc(bosses.join(' / '))}">${shown}</span>` : '', got.get(n) || 0);
     }).join('');
-    return `<div class="bgrp"><div class="bhead">${bosses.map(bossLink).join(' <span class="muted">/</span> ')} <span class="muted">· ${items.size} шт.</span></div>${rows}</div>`;
+    return `<div class="bgrp"><div class="bhead">${bosses.map(bossLink).join(' <span class="muted">/</span> ')} <span class="muted">· ${tr('pcs', items.size)}</span></div>${rows}</div>`;
   }).join('');
-  if (buyOnly.length) h += `<div class="bgrp"><div class="bhead">Только покупка у Collector</div>${buyOnly.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
+  if (buyOnly.length) h += `<div class="bgrp"><div class="bhead">${tr('buyOnly')}</div>${buyOnly.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
   const crafted = other.filter(([n]) => byName.get(n)?.recipe), misc = other.filter(([n]) => !byName.get(n)?.recipe);
-  if (crafted.length) h += `<div class="bgrp"><div class="bhead">Крафтятся <span class="muted" style="font-size:13px">— рецепт по клику на название</span></div>${crafted.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
-  if (misc.length) h += `<div class="bgrp"><div class="bhead">Прочее</div>${misc.map(([n, q]) => {
+  if (crafted.length) h += `<div class="bgrp"><div class="bhead">${tr('craftedGrp')} <span class="muted" style="font-size:13px">${tr('craftedHint')}</span></div>${crafted.map(([n, q]) => needRow(n, q, '', got.get(n) || 0)).join('')}</div>`;
+  if (misc.length) h += `<div class="bgrp"><div class="bhead">${tr('other')}</div>${misc.map(([n, q]) => {
     const it = byName.get(n) || {};
     return needRow(n, q, it.notes ? ` <span class="src">— ${esc(asArr(it.notes).join('; '))}</span>` : '', got.get(n) || 0);
   }).join('')}</div>`;
@@ -816,7 +1055,7 @@ document.getElementById('needWrap').addEventListener('change', e => {
   e.stopPropagation();
   (NEED_PATHS.get(n) || []).forEach(x => { state.checked[x.path] = 1; delete state.partial[x.path]; });
   save(); renderCraft();
-  msg(`Отмечено «есть»: ${n}`);
+  msg(tr('markedOwned', n));
 });
 document.getElementById('crafting').addEventListener('change', e => {
   if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) state.checked[k] = 1; else delete state.checked[k]; delete state.partial[k]; }
@@ -834,12 +1073,12 @@ function walkPaths(name, path, fn) {
   });
 }
 document.getElementById('expandAll').onclick = () => {
-  SLOTS.filter(s => state.equipped[s]).forEach(s => walkPaths(state.equipped[s], s, p => state.open[p] = true));
+  buildUnits().forEach(u => walkPaths(u.name, u.key, p => state.open[p] = true));
   save(); renderCraft(); setCtab('tree');
 };
 document.getElementById('collapseAll').onclick = () => {
   state.open = {};
-  SLOTS.filter(s => state.equipped[s]).forEach(s => walkPaths(state.equipped[s], s, p => { if (p.includes('/')) state.open[p] = false; }));
+  buildUnits().forEach(u => walkPaths(u.name, u.key, p => { if (p.includes('/')) state.open[p] = false; }));
   save(); renderCraft(); setCtab('tree');
 };
 function setCtab(t) {
@@ -856,10 +1095,10 @@ document.getElementById('crafting').addEventListener('click', e => {
 });
 
 /* ---------- picker ---------- */
-let pickSlot = null, pickAll = false;
+let pickSlot = null, pickAll = false, pickAlt = false;
 const picker = document.getElementById('picker'), pickSearch = document.getElementById('pickSearch');
-function openPicker(slot) {
-  pickSlot = slot; pickAll = false; pickSearch.value = ''; picker.classList.add('on'); renderPick(); pickSearch.focus();
+function openPicker(slot, alt = false) {
+  pickSlot = slot; pickAlt = alt; pickAll = false; pickSearch.value = ''; picker.classList.add('on'); renderPick(); pickSearch.focus();
 }
 function closePicker() { picker.classList.remove('on'); tip.style.display = 'none'; }
 function renderPick() {
@@ -869,12 +1108,12 @@ function renderPick() {
   const list = ITEMS.filter(it => match(it) && (pickAll || allowed(pickSlot, it)))
     .sort((a, b) => (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
   const h = heroObj();
-  const note = hidden && h ? `<div class="prow" data-showall="1" style="color:var(--accent);font-size:14px">${pickAll ? 'Показаны все типы оружия. ' : `Скрыто ${hidden}: не подходит герою ${esc(h.heroClass)}. `}<u>${pickAll ? 'Только подходящие' : 'Показать все'}</u></div>` : '';
-  document.getElementById('pickList').innerHTML = note + (state.equipped[pickSlot] ? `<div class="prow" data-choose=""><span class="muted">— Снять предмет —</span></div>` : '') +
+  const note = hidden && h ? `<div class="prow" data-showall="1" style="color:var(--accent);font-size:14px">${pickAll ? tr('showingAll') : tr('hiddenN', hidden, esc(h.heroClass))}<u>${pickAll ? tr('onlyFit') : tr('showAll')}</u></div>` : '';
+  document.getElementById('pickList').innerHTML = (pickAlt ? `<div class="muted" style="padding:2px 6px 6px;font-size:13px"><span class="tagalt">Alt</span> ${SLOT_LABEL[pickSlot]}</div>` : '') + note + (eqGet(pickSlot, pickAlt) ? `<div class="prow" data-choose=""><span class="muted">${tr('removeItem')}</span></div>` : '') +
     list.map(it => `<div class="prow" data-choose="${esc(it.name)}" data-item="${esc(it.name)}">${icon(it.name, 'md')}
       <span style="color:${col(it.color)}">${esc(it.name)}</span>
       <span class="meta">${[it.level ? 'Lv ' + it.level : '', esc(gradeLabel(it))].filter(Boolean).join(' · ')}<br>${esc(it.type.replace('Weapon ', ''))}</span></div>`).join('') ||
-    '<div class="muted">Ничего не найдено.</div>';
+    `<div class="muted">${tr('nothing')}</div>`;
 }
 pickSearch.oninput = renderPick;
 document.getElementById('pickClose').onclick = closePicker;
@@ -885,14 +1124,14 @@ picker.addEventListener('click', e => {
   if (r) {
     const it = byName.get(r.dataset.choose);
     if (it && !allowed(pickSlot, it)) { state.hero = ''; heroSel.value = ''; }
-    equip(pickSlot, r.dataset.choose || null); closePicker();
+    equip(pickSlot, r.dataset.choose || null, pickAlt); closePicker();
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
 
 /* =================== CHARACTER (save file import) =================== */
 const INV_SEC = {'Hero Inventory': 'hero', 'Bag': 'bag', 'Storage': 'storage'};
-const INV_LABEL = {hero: 'Герой', bag: 'Сумка', storage: 'Склад'};
+const INV_LABEL = {get hero() { return tr('invHero'); }, get bag() { return tr('invBag'); }, get storage() { return tr('invStorage'); }};
 function parseSave(txt) {
   const inv = {user: '', cls: '', level: '', version: '', hero: [], bag: [], storage: [], unknown: []};
   let sec = null;
@@ -933,12 +1172,12 @@ function invEquipped() {      // hero inventory -> slots
 function heroByClass(cls) { return HEROS.find(h => h.heroClass.toLowerCase() === String(cls).toLowerCase()); }
 function importSave(txt) {
   const inv = parseSave(txt);
-  if (!inv.hero.length && !inv.bag.length && !inv.storage.length) { msg('В тексте не нашлось списка предметов (Hero Inventory / Bag / Storage).', true); return; }
+  if (!inv.hero.length && !inv.bag.length && !inv.storage.length) { msg(tr('noItems'), true); return; }
   state.inv = inv;
   const h = heroByClass(inv.cls);
   if (h && !state.hero) { state.hero = h.id; heroSel.value = h.id; }
   save(); renderBuilder(); renderChar();
-  msg(`Персонаж загружен: ${inv.cls || '?'} ${inv.level ? 'Lv ' + inv.level : ''}` + (inv.unknown.length ? ` · не найдено в базе: ${inv.unknown.length}` : ''), !!inv.unknown.length);
+  msg(`${tr('charLoaded')}: ${inv.cls || '?'} ${inv.level ? 'Lv ' + inv.level : ''}` + (inv.unknown.length ? ` · ${tr('notInDbN')}: ${inv.unknown.length}` : ''), !!inv.unknown.length);
 }
 document.getElementById('invFile').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
@@ -954,28 +1193,28 @@ document.getElementById('invApply').onclick = () => {
 };
 document.getElementById('invClear').onclick = () => {
   const b = document.getElementById('invClear');
-  if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Точно удалить?'; setTimeout(() => { b.textContent = 'Удалить данные персонажа'; delete b.dataset.c; }, 3000); return; }
-  state.inv = null; save(); renderChar(); b.textContent = 'Удалить данные персонажа'; delete b.dataset.c;
+  if (!b.dataset.c) { b.dataset.c = 1; b.textContent = tr('reallyDelete'); setTimeout(() => { b.textContent = tr('delChar'); delete b.dataset.c; }, 3000); return; }
+  state.inv = null; save(); renderChar(); b.textContent = tr('delChar'); delete b.dataset.c;
 };
 document.getElementById('invToBuild').onclick = () => {
   const {eq} = invEquipped(); if (!Object.keys(eq).length) return;
   const n = activeBuild; setActive('');
-  state.equipped = {...eq}; state.checked = {}; state.partial = {}; state.alt = {};
+  state.equipped = {...eq}; state.altEq = {}; state.checked = {}; state.partial = {}; state.alt = {};
   const h = state.inv && heroByClass(state.inv.cls); if (h) { state.hero = h.id; heroSel.value = h.id; }
   save(); renderBuilder(); renderChar();
-  msg('Текущие вещи перенесены в билдер как новая сборка' + (n ? ` («${n}» осталась без изменений)` : '') + '.');
+  msg(tr('movedToBuilder') + (n ? tr('keepParen', n) : '') + '.');
 };
 // greedy plan: what the inventory covers in the craft trees and icon steps (never unmarks)
 function planMarks() {
   const pool = invPool(), acts = [];
   for (const m of [buildCounts().done, iconCounts().done]) for (const [n, k] of m) if (pool.has(n)) pool.set(n, Math.max(0, pool.get(n) - k));
   const take = (n, q) => { if ((pool.get(n) || 0) >= q) { pool.set(n, pool.get(n) - q); return true; } return false; };
-  SLOTS.filter(s => state.equipped[s]).forEach(s => (function walk(name, qty, path) {
+  buildUnits().forEach(u => (function walk(name, qty, path) {
     if (state.checked[path]) return;
     const rem = qty - Math.min(state.partial[path] || 0, qty);
     if (take(name, rem)) { acts.push({k: 'path', path, name, qty: rem}); return; }
     const it = byName.get(name); if (craftable(it)) childPaths(it, path).forEach(([c, q, p]) => walk(c, q * qty, p));
-  })(state.equipped[s], 1, s));
+  })(u.name, 1, u.key));
   const S = iconState(), set = iconSet(S.target);
   for (const n of set) if (!S.owned[n] && take(n, 1)) acts.push({k: 'icon', name: n, qty: 1});
   for (const n of set) {
@@ -990,17 +1229,17 @@ document.getElementById('invMark').onclick = () => {
   const acts = planMarks(), S = iconState();
   for (const a of acts) { if (a.k === 'path') { state.checked[a.path] = 1; delete state.partial[a.path]; } else if (a.k === 'icon') S.owned[a.name] = 1; else { S.parts[a.key] = 1; delete S.ppart[a.key]; } }
   save(); renderCraft(); renderIcons(); renderChar();
-  msg(acts.length ? `Отмечено «есть»: ${acts.length} (дерево крафта и иконки).` : 'Новых совпадений с инвентарём не нашлось.');
+  msg(acts.length ? tr('markedN', acts.length) : tr('noMatches'));
 };
 // what the planned build accounts for, by name: already marked (checked) vs still needed (unchecked nodes)
 function buildCounts() {
   const done = new Map(), need = new Map(), add = (m, n, q) => m.set(n, (m.get(n) || 0) + q);
-  SLOTS.filter(s => state.equipped[s]).forEach(s => (function walk(name, qty, path) {
+  buildUnits().forEach(u => (function walk(name, qty, path) {
     if (state.checked[path]) { add(done, name, qty); return; }
     const pp = Math.min(state.partial[path] || 0, qty); if (pp) add(done, name, pp);
     add(need, name, qty - pp);
     const it = byName.get(name); if (craftable(it)) childPaths(it, path).forEach(([c, q, p]) => walk(c, q * qty, p));
-  })(state.equipped[s], 1, s));
+  })(u.name, 1, u.key));
   return {done, need};
 }
 function iconCounts() {
@@ -1034,7 +1273,7 @@ function renderChar() {
   document.getElementById('charEmpty').hidden = has;
   document.getElementById('charGrid').hidden = !has;
   document.getElementById('invClear').hidden = !has;
-  document.getElementById('charInfo').innerHTML = has ? `<b style="color:var(--text)">${esc(inv.cls || '?')}</b> · Lv ${esc(inv.level || '?')} · ${esc(inv.user || '')} · версия ${esc(inv.version || '?')}` : '';
+  document.getElementById('charInfo').innerHTML = has ? `<b style="color:var(--text)">${esc(inv.cls || '?')}</b> · Lv ${esc(inv.level || '?')} · ${esc(inv.user || '')} · ${tr('version')} ${esc(inv.version || '?')}` : '';
   if (!has) return;
   // figure
   const {eq, extra} = invEquipped(), W = 290;
@@ -1044,8 +1283,8 @@ function renderChar() {
       ${n ? `<div class="ic" data-item="${esc(n)}">${icon(n)}</div>` : `<div class="ic empty">–</div>`}</div>`;
   }).join('');
   document.getElementById('curList').innerHTML = SLOTS.map(s => `<div class="eqrow">${SLOT_LABEL[s]}: ${eq[s] ? itemLink(eq[s]) : '<span class="muted">—</span>'}</div>`).join('') +
-    (extra.length ? `<div class="eqrow muted" style="margin-top:6px">Ещё в инвентаре героя: ${extra.map(n => itemLink(n)).join(', ')}</div>` : '') +
-    (inv.unknown.length ? `<div class="eqrow" style="color:#ff8a80;margin-top:6px;font-size:13px">Нет в базе: ${inv.unknown.map(esc).join(', ')}</div>` : '');
+    (extra.length ? `<div class="eqrow muted" style="margin-top:6px">${tr('alsoInHero')}: ${extra.map(n => itemLink(n)).join(', ')}</div>` : '') +
+    (inv.unknown.length ? `<div class="eqrow" style="color:#ff8a80;margin-top:6px;font-size:13px">${tr('notInDb')}: ${inv.unknown.map(esc).join(', ')}</div>` : '');
   // comparison
   const cur = sumStats(SLOTS.map(s => eq[s]).filter(Boolean)).tot, plan = sumStats(SLOTS.map(s => state.equipped[s]).filter(Boolean)).tot;
   const keys = STAT_ORDER.filter(k => cur[k] || plan[k]).concat(Object.keys({...cur, ...plan}).filter(k => !STAT_ORDER.includes(k) && (cur[k] || plan[k])));
@@ -1054,11 +1293,11 @@ function renderChar() {
     const good = k === 'dtpercent' || k === 'revivaltimepercent' ? d < 0 : d > 0;
     return `<td class="${good ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${fv(k, Math.abs(d))}</td>`; };
   const planEmpty = !Object.keys(state.equipped).length;
-  document.getElementById('cmpBody').innerHTML = `<table class="cmp"><tr><th>Слот</th><th>Сейчас</th><th>Сборка</th></tr>` +
-    SLOTS.map(s => `<tr class="slotrow"><td class="muted">${SLOT_LABEL[s]}</td><td>${eq[s] ? itemLink(eq[s]) : '—'}</td><td>${state.equipped[s] ? itemLink(state.equipped[s]) : '—'}${state.equipped[s] && state.equipped[s] === eq[s] ? ' <span class="tagwear">надето</span>' : ''}</td></tr>`).join('') +
-    `</table><table class="cmp" style="margin-top:10px"><tr><th>Стат</th><th>Сейчас</th><th>Сборка</th><th>Разница</th></tr>` +
+  document.getElementById('cmpBody').innerHTML = `<table class="cmp"><tr><th>${tr('colSlot')}</th><th>${tr('colNow')}</th><th>${tr('colBuild')}</th></tr>` +
+    SLOTS.map(s => `<tr class="slotrow"><td class="muted">${SLOT_LABEL[s]}</td><td>${eq[s] ? itemLink(eq[s]) : '—'}</td><td>${state.equipped[s] ? itemLink(state.equipped[s]) : '—'}${state.equipped[s] && state.equipped[s] === eq[s] ? ' <span class="tagwear">' + tr('worn') + '</span>' : ''}${state.altEq[s] ? '<br><span class="tagalt">Alt</span> ' + itemLink(state.altEq[s]) : ''}</td></tr>`).join('') +
+    `</table><table class="cmp" style="margin-top:10px"><tr><th>${tr('colStat')}</th><th>${tr('colNow')}</th><th>${tr('colBuild')}</th><th>${tr('colDiff')}</th></tr>` +
     keys.map(k => `<tr><td>${esc(STAT_LABEL[k] || k)}</td><td>${fv(k, cur[k])}</td><td>${fv(k, plan[k])}</td>${diff(k, cur[k], plan[k])}</tr>`).join('') + '</table>' +
-    (planEmpty ? '<div class="muted" style="margin-top:8px;font-size:13px">Сборка в «Билдере» пустая — соберите её или нажмите «Перенести надетое в билдер».</div>' : '');
+    (planEmpty ? '<div class="muted" style="margin-top:8px;font-size:13px">' + tr('planEmpty') + '</div>' : '');
   // inventory list
   document.querySelectorAll('#invTabs [data-inv]').forEach(b => b.classList.toggle('on', b.dataset.inv === invTab));
   const q = document.getElementById('invSearch').value.trim().toLowerCase();
@@ -1067,23 +1306,23 @@ function renderChar() {
   const al = allocateInv(rows);
   const inBuild = r => r.bDone + r.bNeed > 0, inIcons = r => r.iDone + r.iNeed > 0;
   const list = al.filter(r => (invTab === 'all' || invTab === r.sec || (invTab === 'build' && inBuild(r)) || (invTab === 'icons' && inIcons(r))) && (!q || r.n.toLowerCase().includes(q)));
-  document.querySelector('#invTabs [data-inv="build"]').textContent = `Для сборки (${al.filter(inBuild).length})`;
-  document.querySelector('#invTabs [data-inv="icons"]').textContent = `Для иконок (${al.filter(inIcons).length})`;
+  document.querySelector('#invTabs [data-inv="build"]').textContent = `${tr('tabBuild')} (${al.filter(inBuild).length})`;
+  document.querySelector('#invTabs [data-inv="icons"]').textContent = `${tr('tabIcons')} (${al.filter(inIcons).length})`;
   const markable = al.reduce((s, r) => s + r.bNeed + r.iNeed, 0);
   const tag = (cls, txt, title, k, q) => `<span class="${cls}" title="${title}">${txt}${q > 1 ? ' ' + k : ''}</span>`;
   document.getElementById('invList').innerHTML =
-    (markable ? `<div class="muted" style="font-size:13px;margin-bottom:6px">Есть в инвентаре, но ещё не отмечено: ${markable} шт. — нажмите «Отметить имеющееся в крафте».</div>` : '') +
+    (markable ? `<div class="muted" style="font-size:13px;margin-bottom:6px">${tr('unmarked', markable)}</div>` : '') +
     list.map(r => {
       const it = byName.get(r.n), worn = r.sec === 'hero' && Object.values(eq).includes(r.n);
       const tags = [
-        r.bDone ? tag('tagok', 'в сборке ✓', 'Уже отмечено «есть» в дереве крафта билдера', r.bDone, r.q) : '',
-        r.bNeed ? tag('tagneed', 'для сборки', 'Пойдёт в сборку — будет отмечено кнопкой «Отметить имеющееся в крафте»', r.bNeed, r.q) : '',
-        r.iDone ? tag('tagok', 'иконки ✓', 'Уже отмечено на вкладке «Иконки»', r.iDone, r.q) : '',
-        r.iNeed ? tag('tagicon', 'для иконок', 'Пойдёт в иконки — будет отмечено кнопкой «Отметить имеющееся в крафте»', r.iNeed, r.q) : '',
-        worn ? '<span class="tagwear">надето</span>' : ''].join(' ');
+        r.bDone ? tag('tagok', tr('tIn'), tr('tInT'), r.bDone, r.q) : '',
+        r.bNeed ? tag('tagneed', tr('tFor'), tr('tForT'), r.bNeed, r.q) : '',
+        r.iDone ? tag('tagok', tr('tIc'), tr('tIcT'), r.iDone, r.q) : '',
+        r.iNeed ? tag('tagicon', tr('tForIc'), tr('tForIcT'), r.iNeed, r.q) : '',
+        worn ? '<span class="tagwear">' + tr('worn') + '</span>' : ''].join(' ');
       return `<div class="irow"><span data-item="${esc(r.n)}">${icon(r.n, 'sm')}</span>${it ? itemLink(r.n) : `<span style="color:#ff8a80">${esc(r.n)}</span>`}${r.q > 1 ? ` <span class="qty">×${r.q}</span>` : ''} ${tags}
         <span class="loc">${INV_LABEL[r.sec]}${it ? ' · ' + esc((it.type || '').replace('Weapon ', '')) : ''}</span></div>`;
-    }).join('') || '<div class="muted">Пусто.</div>';
+    }).join('') || `<div class="muted">${tr('empty')}</div>`;
 }
 
 /* =================== ICONS =================== */
@@ -1115,8 +1354,13 @@ function iconSet(target) {                  // target + every icon needed for it
   walk(target); return out;
 }
 const iconSel = document.getElementById('iconTarget');
-iconSel.innerHTML = [...ICON_ITEMS].sort((a, b) => depthOf(b.name) - depthOf(a.name) || a.name.localeCompare(b.name))
-  .map(i => `<option value="${esc(i.name)}">${esc(i.name)}${depthOf(i.name) ? ` (шагов: ${iconSet(i.name).size})` : ''}</option>`).join('');
+const fillIconSel = () => {
+  const v = iconSel.value;
+  iconSel.innerHTML = [...ICON_ITEMS].sort((a, b) => depthOf(b.name) - depthOf(a.name) || a.name.localeCompare(b.name))
+    .map(i => `<option value="${esc(i.name)}">${esc(i.name)}${depthOf(i.name) ? ` (${tr('steps')}: ${iconSet(i.name).size})` : ''}</option>`).join('');
+  if (v) iconSel.value = v;
+};
+fillIconSel();
 function iconState() {
   const s = state.icons || (state.icons = {});
   s.owned ||= {}; s.parts ||= {}; s.ppart ||= {}; if (!byName.has(s.target)) s.target = 'Legend Icon';
@@ -1138,7 +1382,7 @@ function renderIcons() {
     order.push(n); })(S.target);
   const partHave = (icon, c) => isIcon(c) ? done(c) : !!S.parts[icon + '|' + c];
   const doneCount = order.filter(done).length;
-  document.getElementById('iconTotal').textContent = `Собрано иконок: ${doneCount} / ${order.length}`;
+  document.getElementById('iconTotal').textContent = `${tr('iconsDone')}: ${doneCount} / ${order.length}`;
   const acc = new Map(), got = new Map();
   ICON_NEED = new Map();
   let num = 0;
@@ -1149,7 +1393,7 @@ function renderIcons() {
     let parts = '', prog = '', src = '';
     if (base) {
       src = (it.dropped_by || []).map(b => { const r = rateFor(it, b); return bossLink(b) + (r != null ? ` ${pct(r)}` : ''); }).join(', ');
-      if (buyPrice(it)) src += (src ? ' · или ' : 'Покупка: ') + esc(buyPrice(it));
+      if (buyPrice(it)) src += (src ? ' · ' + tr('orWord') + ' ' : tr('buyColon') + ' ') + esc(buyPrice(it));
       if (!d) { acc.set(n, 1); ICON_NEED.set(n, [{icon: n, key: n, qty: 1}]); }
     } else {
       const comps = it.recipe.map(g => g[0]);
@@ -1159,7 +1403,7 @@ function renderIcons() {
         const h = partHave(n, c), ic = isIcon(c), pr = buyPrice(byName.get(c));
         const pk = n + '|' + c, pp = S.ppart[pk] || 0;
         if (!d && !h && !ic) { acc.set(c, (acc.get(c) || 0) + q); got.set(c, (got.get(c) || 0) + Math.min(pp, q)); if (!ICON_NEED.has(c)) ICON_NEED.set(c, []); ICON_NEED.get(c).push({part: pk, key: pk, qty: q}); }
-        return `<div class="chip ${h ? 'have' : ''} ${ic ? 'isicon' : ''}" ${ic ? '' : `data-ipart="${esc(n + '|' + c)}"`} data-item="${esc(c)}" title="${ic ? 'Предыдущая иконка — отмечается в своём шаге' : ''}">
+        return `<div class="chip ${h ? 'have' : ''} ${ic ? 'isicon' : ''}" ${ic ? '' : `data-ipart="${esc(n + '|' + c)}"`} data-item="${esc(c)}" title="${ic ? tr('prevIcon') : ''}">
           ${icon(c, 'sm')}<span class="ck">${h ? '✓' : ''}</span><span class="nm2" style="color:${col(byName.get(c)?.color)}">${esc(c)}</span>${q > 1 ? ` <span class="qty">×${q}</span>` : ''}${q > 1 && !h && pp ? ` <span class="prog">${pp}/${q}</span>` : ''}${pr && !h ? ` <span class="p">(${esc(pr)})</span>` : ''}</div>`;
       }).join('') + '</div>';
     }
@@ -1167,12 +1411,12 @@ function renderIcons() {
     const ready = !d && !base && it.recipe.every(g => partHave(n, g[0][0]));
     return `<div class="istep ${d ? 'done' : ''} ${ready ? 'ready' : ''}"><div class="ihead"><span class="num">${num}</span>
       <span data-item="${esc(n)}">${icon(n)}</span>
-      <div class="info">${itemLink(n)} ${prog}${ready ? ' <span style="color:#7ad07f;font-size:13px">можно крафтить</span>' : ''}
+      <div class="info">${itemLink(n)} ${prog}${ready ? ' <span style="color:#7ad07f;font-size:13px">' + tr('readyCraft') + '</span>' : ''}
         ${stats ? `<div class="st">${esc(stats)}</div>` : ''}${src ? `<div class="src">${src}</div>` : ''}</div>
-      <label><input type="checkbox" data-iown="${esc(n)}" ${S.owned[n] || d ? 'checked' : ''} ${d && !S.owned[n] ? 'disabled title="Использована в следующей иконке"' : ''}> ${base ? 'есть' : 'собрана'}</label></div>${parts}</div>`;
-  }).join('') || '<div class="muted">Все иконки собраны.</div>';
+      <label><input type="checkbox" data-iown="${esc(n)}" ${S.owned[n] || d ? 'checked' : ''} ${d && !S.owned[n] ? ('disabled title="' + tr('usedNext') + '"') : ''}> ${base ? tr('have') : tr('built')}</label></div>${parts}</div>`;
+  }).join('') || `<div class="muted">${tr('allIcons')}</div>`;
   document.getElementById('iconNeedCount').textContent = acc.size ? '(' + acc.size + ')' : '';
-  document.getElementById('iconNeed').innerHTML = acc.size ? needGroupsHtml(acc, got) : '<div class="muted">Всё собрано.</div>';
+  document.getElementById('iconNeed').innerHTML = acc.size ? needGroupsHtml(acc, got) : `<div class="muted">${tr('allCollected')}</div>`;
 }
 iconSel.onchange = () => { iconState().target = iconSel.value; save(); renderIcons(); };
 document.getElementById('iconHide').onchange = e => { iconState().hideDone = e.target.checked; save(); renderIcons(); };
@@ -1187,7 +1431,7 @@ document.getElementById('iconNeed').addEventListener('change', e => {
   const S = iconState();
   (ICON_NEED.get(n) || []).forEach(x => { if (x.icon) S.owned[x.icon] = 1; else { S.parts[x.part] = 1; delete S.ppart[x.part]; } });
   save(); renderIcons();
-  msg(`Отмечено «есть»: ${n}`);
+  msg(tr('markedOwned', n));
 });
 document.getElementById('iconSteps').addEventListener('change', e => {
   const n = e.target.dataset.iown; if (!n) return;
@@ -1223,7 +1467,7 @@ function renderBossList() {
     groups[c].sort((a, b) => (+a.level || 0) - (+b.level || 0)).map(b =>
       `<div class="lrow ${b === curBoss ? 'sel' : ''}" data-boss="${BOSSES.indexOf(b)}"><span style="color:${col(b.color)}">${esc(b.name)}</span>
        <span class="meta">${b.type !== 'Boss' ? esc(b.type) + ' · ' : ''}Lv ${esc(b.level)}</span></div>`).join('')).join('') ||
-    '<div class="muted">Ничего не найдено.</div>';
+    `<div class="muted">${tr('nothing')}</div>`;
 }
 function statBlock(st) {
   return '<div class="stgrid">' + Object.entries(st).map(([k, v]) => `<div><span>${esc(STAT_NAMES[k] || k)}:</span> ${esc(k === 'damageResist' || (k === 'magicResist' && +v < 1 && +v > 0) ? pct(+v) : fmtNum(v))}</div>`).join('') + '</div>';
@@ -1232,31 +1476,31 @@ function renderBoss(b) {
   curBoss = b;
   const drops = bossDrops(b);
   let h = `<h3 style="color:${col(b.color)}">${esc(b.name)}</h3>`;
-  if (b.quote) h += `<div class="quote">«${esc(b.quote)}»</div>`;
-  const kv = [['Уровень', b.level], ['Категория', [b.category, b.type].filter(Boolean).join(' · ')], ['Где', b.location], ['Условия', b.conditions],
-    ['Призыв', b.summon], ['Лимит', b.limit], ['Респаун', b.respawn ? b.respawn + ' мин' : ''], ['Таймер', b.timer ? b.timer + ' с' : ''], ['Длительность', b.duration]]
+  if (b.quote) h += `<div class="quote">${tr('qo')}${esc(b.quote)}${tr('qc')}</div>`;
+  const kv = [[tr('lvl'), b.level], [tr('cat'), [b.category, b.type].filter(Boolean).join(' · ')], [tr('where'), b.location], [tr('cond'), b.conditions],
+    [tr('summon'), b.summon], [tr('limit'), b.limit], [tr('respawn'), b.respawn ? b.respawn + ' ' + tr('min') : ''], [tr('timer'), b.timer ? b.timer + ' ' + tr('sec') : ''], [tr('duration'), b.duration]]
     .filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length));
   h += '<div class="kv">' + kv.map(([k, v]) => `<div>${k}</div><div>${esc(asArr(v).join('; '))}</div>`).join('') + '</div>';
-  if (b.notes) h += `<div class="muted" style="font-size:14px">${asArr(b.notes).map(n => esc(n).replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">ссылка</a>')).join('<br>')}</div>`;
+  if (b.notes) h += `<div class="muted" style="font-size:14px">${asArr(b.notes).map(n => esc(n).replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">' + tr('linkWord') + '</a>')).join('<br>')}</div>`;
   if (drops.length) {
-    h += '<div class="sec-t">Дроп</div><div class="drops">' + drops.map(it => {
+    h += '<div class="sec-t">' + tr('drops') + '</div><div class="drops">' + drops.map(it => {
       const r = rateFor(it, b.name);
       return `<div class="drop" data-item="${esc(it.name)}" data-goto-item="${esc(it.name)}">${icon(it.name, 'md')}
         <span style="color:${col(it.color)}">${esc(it.name)}</span><span class="rate">${r != null ? pct(r) : ''}</span></div>`;
     }).join('') + '</div>';
   }
-  if (b.stats) h += '<div class="sec-t">Характеристики</div>' + statBlock(b.stats);
-  if (b.empoweredStats) h += '<div class="sec-t">Усиленная версия</div>' + statBlock(b.empoweredStats);
+  if (b.stats) h += '<div class="sec-t">' + tr('bossStats') + '</div>' + statBlock(b.stats);
+  if (b.empoweredStats) h += '<div class="sec-t">' + tr('empowered') + '</div>' + statBlock(b.empoweredStats);
   if (b.spells && b.spells.length) {
-    h += '<div class="sec-t">Способности</div>' + b.spells.map(s => {
+    h += '<div class="sec-t">' + tr('abilities') + '</div>' + b.spells.map(s => {
       const inf = b.skillinfo && b.skillinfo[s];
       let d = '';
       if (inf && inf.description) for (const [k, lines] of Object.entries(inf.description))
         d += (k !== 'base' ? `<div class="muted">${esc(k)}:</div>` : '') + '<ul style="margin:2px 0;padding-left:18px">' + asArr(lines).map(l => `<li>${esc(l)}</li>`).join('') + '</ul>';
-      return `<div class="spell"><b style="color:${col(inf && inf.color)}">${esc(s)}</b>${inf ? ` <span class="muted">${esc([inf.type, inf.cooldown ? 'КД ' + inf.cooldown + ' с' : ''].filter(Boolean).join(' · '))}</span>` : ''}${d}</div>`;
+      return `<div class="spell"><b style="color:${col(inf && inf.color)}">${esc(s)}</b>${inf ? ` <span class="muted">${esc([inf.type, inf.cooldown ? tr('cd') + ' ' + inf.cooldown + ' ' + tr('sec') : ''].filter(Boolean).join(' · '))}</span>` : ''}${d}</div>`;
     }).join('');
   }
-  if (b.minions && b.minions.length) h += '<div class="sec-t">Миньоны</div>' + b.minions.map(bossLink).join(', ');
+  if (b.minions && b.minions.length) h += '<div class="sec-t">' + tr('minions') + '</div>' + b.minions.map(bossLink).join(', ');
   document.getElementById('bDetail').innerHTML = h;
   document.getElementById('bDetail').scrollTop = 0;
   renderBossList();
@@ -1273,10 +1517,10 @@ document.getElementById('bList').addEventListener('click', e => { const r = e.ta
 
 /* =================== ITEMS =================== */
 const TYPES = [...new Set(ITEMS.map(i => i.type))].sort();
-document.getElementById('iType').innerHTML = '<option value="">Все типы</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+const fillTypeSel = () => setOpts('iType', `<option value="">${tr('allTypes')}</option>` + TYPES.map(x => `<option>${esc(x)}</option>`).join(''));
 const GRADE_ORDER = ['Normal', 'Magic', 'Rare', 'Deltirama', 'Neptinos', 'Gnosis', 'Alteia', 'Arcana'];
 const RANKS = [...new Set(ITEMS.map(gradeLabel).filter(Boolean))].sort((a, b) => (GRADE_ORDER.indexOf(a) + 1 || 99) - (GRADE_ORDER.indexOf(b) + 1 || 99));
-document.getElementById('iRank').innerHTML = '<option value="">Любой грейд</option>' + RANKS.map(t => `<option>${esc(t)}</option>`).join('');
+const fillRankSel = () => setOpts('iRank', `<option value="">${tr('anyGrade')}</option>` + RANKS.map(x => `<option>${esc(x)}</option>`).join(''));
 /* ---- Speciality filter (by class) ---- */
 const CLASS_SET = new Set(HEROS.map(h => h.heroClass));
 const SPEC_BY_CLASS = new Map();
@@ -1286,7 +1530,9 @@ ITEMS.forEach(it => asArr(it.stats && it.stats.spec).forEach(x => {
   const t = String(Array.isArray(x) ? x[1] : x), m = t.match(/^(.+?)\s+[-–]\s/);
   if (m) m[1].split(/\s*[\/,&]\s*/).map(c => c.trim()).filter(c => CLASS_SET.has(c)).forEach(c => addSpec(c, it.name));
 }));
-document.getElementById('iSpec').innerHTML = '<option value="">Speciality: любой класс</option>' + [...SPEC_BY_CLASS.keys()].sort().map(c => `<option value="${esc(c)}">Speciality: ${esc(c)} (${SPEC_BY_CLASS.get(c).size})</option>`).join('');
+const fillSpecSel = () => setOpts('iSpec', `<option value="">${tr('specAny')}</option>` + [...SPEC_BY_CLASS.keys()].sort().map(c => `<option value="${esc(c)}">Speciality: ${esc(c)} (${SPEC_BY_CLASS.get(c).size})</option>`).join(''));
+const fillItemSelects = () => { fillTypeSel(); fillRankSel(); fillSpecSel(); };
+fillItemSelects();
 /* ---- compare state ---- */
 let cmpMode = false, cmp = [null, null], cmpNext = 0;
 let statF = [], statAny = false;
@@ -1302,14 +1548,14 @@ function renderItemList() {
   document.getElementById('iList').innerHTML = list.map(i =>
     `<div class="lrow ${(cmpMode ? cmp.includes(i) : i === curItem) ? 'sel' : ''}" data-sel-item="${esc(i.name)}" data-item="${esc(i.name)}">${icon(i.name, 'md')}
      <span style="color:${col(i.color)}">${esc(i.name)}</span><span class="meta">${[i.level ? 'Lv ' + i.level : '', esc(gradeLabel(i))].filter(Boolean).join(' · ')}<br>${esc(i.type)}${statMeta(i)}</span></div>`).join('') +
-    '' || '<div class="muted">Ничего не найдено.</div>';
+    '' || `<div class="muted">${tr('nothing')}</div>`;
 }
 function recipeTree(name, qty, depth) {
   const it = byName.get(name);
   const price = depth > 0 && buyPrice(it);
   let h = `<li><span class="node"><span data-item="${esc(name)}">${icon(name, 'sm')}</span>${itemLink(name)}${qty > 1 ? ` <span class="qty">×${qty}</span>` : ''}${price ? ` <span class="qty">(${esc(buyParts(it, qty).map(([c, k]) => k + ' ' + curShort(c)).join(' + '))})</span>` : ''}</span>`;
   if (it && it.recipe && !price && depth < 8) h += '<ul class="tree">' + it.recipe.map(g => g.length === 1 ? recipeTree(g[0][0], g[0][1] * qty, depth + 1)
-    : `<li><span class="muted" style="font-size:13px">Одно из:</span><ul class="tree">${g.map(([n, q]) => recipeTree(n, q * qty, depth + 1)).join('')}</ul></li>`).join('') + '</ul>';
+    : `<li><span class="muted" style="font-size:13px">${tr('oneOf')}</span><ul class="tree">${g.map(([n, q]) => recipeTree(n, q * qty, depth + 1)).join('')}</ul></li>`).join('') + '</ul>';
   return h + '</li>';
 }
 function selectItem(name) {
@@ -1317,13 +1563,13 @@ function selectItem(name) {
   curItem = it;
   setCmp(false);
   let h = itemCard(it, true);
-  h += `<div style="margin:8px 0 0"><button class="btn" data-cmp-add="${esc(it.name)}">⚖ Сравнить с другим предметом</button></div>`;
+  h += `<div style="margin:8px 0 0"><button class="btn" data-cmp-add="${esc(it.name)}">⚖ ${tr('cmpWith')}</button></div>`;
   const slot = slotOf(it);
-  if (slot) h += `<div style="margin:10px 0"><button class="btn" data-equip="${esc(it.name)}">Надеть (${SLOT_LABEL[slot]})</button></div>`;
+  if (slot) h += `<div style="margin:10px 0"><button class="btn" data-equip="${esc(it.name)}">${tr('equip')} (${SLOT_LABEL[slot]})</button> <button class="btn" data-equip="${esc(it.name)}" data-isalt="1">${tr('equipAlt')}</button></div>`;
   if (it.notes) h += `<div class="muted" style="font-size:14px">${asArr(it.notes).map(esc).join('<br>')}</div>`;
-  if (it.dropped_by) h += '<div class="sec-t">Падает с</div>' + it.dropped_by.map(b => { const r = rateFor(it, b); return `<div>${bossLink(b)}${r != null ? ` <span class="muted">— ${pct(r)}</span>` : ''}</div>`; }).join('');
-  if (it.recipe) h += '<div class="sec-t">Рецепт</div><ul class="tree root">' + recipeTree(it.name, 1, 0) + '</ul>';
-  if (it.required_by && it.required_by.length) h += '<div class="sec-t">Используется в</div>' + it.required_by.map(n => `<div class="need"><span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)}</div>`).join('');
+  if (it.dropped_by) h += '<div class="sec-t">' + tr('droppedBy') + '</div>' + it.dropped_by.map(b => { const r = rateFor(it, b); return `<div>${bossLink(b)}${r != null ? ` <span class="muted">— ${pct(r)}</span>` : ''}</div>`; }).join('');
+  if (it.recipe) h += '<div class="sec-t">' + tr('recipe') + '</div><ul class="tree root">' + recipeTree(it.name, 1, 0) + '</ul>';
+  if (it.required_by && it.required_by.length) h += '<div class="sec-t">' + tr('usedIn') + '</div>' + it.required_by.map(n => `<div class="need"><span data-item="${esc(n)}">${icon(n, 'sm')}</span>${itemLink(n)}</div>`).join('');
   document.getElementById('iDetail').innerHTML = h;
   document.getElementById('iDetail').scrollTop = 0;
   if (curItem && !document.getElementById('iList').querySelector(`[data-sel-item="${CSS.escape(name)}"]`)) {
@@ -1345,7 +1591,8 @@ ITEMS.forEach(it => Object.keys(it.stats || {}).forEach(k => {
 }));
 const statIdx = l => Math.min(...[...STAT_GROUPS.get(l)].map(k => { const n = STAT_ORDER.indexOf(k); return n < 0 ? 999 : n; }));
 const STAT_LABELS = [...STAT_GROUPS.keys()].sort((a, b) => statIdx(a) - statIdx(b) || a.localeCompare(b));
-document.getElementById('iStatSel').innerHTML = '<option value="">＋ Характеристика…</option>' + STAT_LABELS.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+const fillStatSel = () => setOpts('iStatSel', `<option value="">＋ ${tr('statOpt')}</option>` + STAT_LABELS.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join(''));
+fillStatSel();
 const valsFor = (it, l) => [...STAT_GROUPS.get(l)].filter(k => typeof (it.stats || {})[k] === 'number').map(k => [k, it.stats[k]]);
 const sumOf = (it, l) => valsFor(it, l).reduce((s, [, x]) => s + x, 0);
 function condOk(it, c) {
@@ -1365,9 +1612,11 @@ function statMeta(it) {
 function renderStatChips() {
   const SG = {'+': '＋', '-': '−', '0': '∅'};
   document.getElementById('iStatChips').innerHTML = statF.map((c, n) =>
-    `<span class="sfchip"><b data-sf-sign="${n}" title="Нажмите, чтобы сменить: больше 0 / меньше 0 / нет стата">${SG[c.sign]}</b> ${esc(c.label)} <a data-sf-del="${n}" title="Убрать">×</a></span>`).join('') +
-    (statF.length ? '<a class="sfclear" data-sf-clear title="Сбросить все характеристики">сбросить</a>' : '');
-  document.getElementById('iStatMode').style.display = statF.length > 1 ? '' : 'none';
+    `<span class="sfchip"><b data-sf-sign="${n}" title="${tr('signTitle')}">${SG[c.sign]}</b> ${esc(c.label)} <a data-sf-del="${n}" title="${tr('removeStat')}">×</a></span>`).join('') +
+    (statF.length ? '<a class="sfclear" data-sf-clear title="' + tr('clearStats') + '">' + tr('clear') + '</a>' : '');
+  const sm = document.getElementById('iStatMode');
+  sm.style.display = statF.length > 1 ? '' : 'none';
+  sm.textContent = tr(statAny ? 'or' : 'and');
 }
 document.getElementById('iStatSel').onchange = e => {
   const l = e.target.value; if (!l) return;
@@ -1375,7 +1624,7 @@ document.getElementById('iStatSel').onchange = e => {
   if (ex) ex.sign = sign; else statF.push({label: l, sign});
   e.target.value = ''; renderStatChips(); renderItemList();
 };
-document.getElementById('iStatMode').onclick = e => { statAny = !statAny; e.target.textContent = statAny ? 'ИЛИ' : 'И'; renderItemList(); };
+document.getElementById('iStatMode').onclick = () => { statAny = !statAny; renderStatChips(); renderItemList(); };
 document.getElementById('iStatChips').addEventListener('click', e => {
   const s = e.target.closest('[data-sf-sign]'), d = e.target.closest('[data-sf-del]');
   if (s) { const c = statF[+s.dataset.sfSign]; c.sign = c.sign === '+' ? '-' : c.sign === '-' ? '0' : '+'; }
@@ -1401,16 +1650,16 @@ const TYPE_GROUPS = [
 ];
 const WEAPON_KEYS = ['sword', 'bow', 'staff', 'gun', 'bag', 'shared'];
 const GROUPED_TYPES = new Set(TYPE_GROUPS.flatMap(g => g.t));
-TYPE_GROUPS.push({k: 'other', l: 'Прочее', t: TYPES.filter(t => !GROUPED_TYPES.has(t))});
+TYPE_GROUPS.push({k: 'other', l: '', t: TYPES.filter(t => !GROUPED_TYPES.has(t))});
 const typeOk = it => !typeSel.size || TYPE_GROUPS.some(g => typeSel.has(g.k) && g.t.includes(it.type));
 function renderTypeChips() {
   const allW = WEAPON_KEYS.every(k => typeSel.has(k));
   const btn = (k, l, on, title) => `<button class="tc ${on ? 'on' : ''}" data-tc="${k}" title="${esc(title || '')}">${esc(l)}</button>`;
-  let h = btn('', 'Все', !typeSel.size);
+  let h = btn('', tr('allChip'), !typeSel.size);
   for (const g of TYPE_GROUPS) {
-    if (g.k === 'sword') h += '<span class="tsep">|</span>' + btn('weapons', 'Оружие', allW, 'Любое оружие');
+    if (g.k === 'sword') h += '<span class="tsep">|</span>' + btn('weapons', tr('weaponsChip'), allW, tr('anyWeapon'));
     if (g.k === 'other') h += '<span class="tsep">|</span>';
-    h += btn(g.k, g.l, typeSel.has(g.k), g.t.join(', '));
+    h += btn(g.k, g.k === 'other' ? tr('other') : g.l, typeSel.has(g.k), g.t.join(', '));
   }
   document.getElementById('iTypeChips').innerHTML = h;
 }
@@ -1447,10 +1696,10 @@ function syncCmp() {
 }
 function renderCmp() {
   const out = document.getElementById('cmpOut'), [a, b] = cmp;
-  if (!a && !b) { out.innerHTML = '<div class="muted">Выберите два предмета: введите название в полях выше или кликайте по списку слева (первый клик — A, второй — B, дальше заменяются по очереди).</div>'; return; }
+  if (!a && !b) { out.innerHTML = `<div class="muted">${tr('cmpEmpty')}</div>`; return; }
   const rows = [];
   const row = (label, x, y, cx = '', cy = '') => rows.push(`<div class="cmpl">${label}</div><div class="cmpc ${cx}">${x}</div><div class="cmpc ${cy}">${y}</div>`);
-  const head = it => it ? `<div class="cmph" data-item="${esc(it.name)}">${icon(it.name, 'md')}<div><div style="color:${col(it.color)}">${esc(it.name)}</div><div class="muted" style="font-size:12px">${esc([gradeLabel(it), it.type, it.level ? 'Lv ' + it.level : ''].filter(Boolean).join(' · '))}</div></div></div>` : '<span class="muted">— не выбран —</span>';
+  const head = it => it ? `<div class="cmph" data-item="${esc(it.name)}">${icon(it.name, 'md')}<div><div style="color:${col(it.color)}">${esc(it.name)}</div><div class="muted" style="font-size:12px">${esc([gradeLabel(it), it.type, it.level ? 'Lv ' + it.level : ''].filter(Boolean).join(' · '))}</div></div></div>` : `<span class="muted">${tr('notSel')}</span>`;
   row('', head(a), head(b));
   const sa = (a && a.stats) || {}, sb = (b && b.stats) || {};
   const keys = [...new Set([...Object.keys(sa), ...Object.keys(sb)])].filter(k => !TEXT_STATS[k] && (typeof sa[k] === 'number' || typeof sb[k] === 'number'))
@@ -1474,10 +1723,10 @@ function renderCmp() {
     if (la.length || lb.length) row(esc(TEXT_STATS[k]), ul(la), ul(lb));
   }
   const dropOf = it => it && it.dropped_by ? it.dropped_by.map(esc).join(', ') : '';
-  if (dropOf(a) || dropOf(b)) row('Падает с', dropOf(a) || '—', dropOf(b) || '—');
+  if (dropOf(a) || dropOf(b)) row(tr('droppedBy'), dropOf(a) || '—', dropOf(b) || '—');
   const buyOf = it => it && buyPrice(it) ? esc(buyPrice(it)) : '';
-  if (buyOf(a) || buyOf(b)) row('Покупка', buyOf(a) || '—', buyOf(b) || '—');
-  const sum = a && b ? `<div class="cmpsum">По числовым статам лучше A: <b style="color:#7fdc7f">${wa}</b> · лучше B: <b style="color:#7fdc7f">${wb}</b></div>` : '';
+  if (buyOf(a) || buyOf(b)) row(tr('buyLabel'), buyOf(a) || '—', buyOf(b) || '—');
+  const sum = a && b ? `<div class="cmpsum">${tr('cmpBetterA')}: <b style="color:#7fdc7f">${wa}</b> · ${tr('cmpBetterB')}: <b style="color:#7fdc7f">${wb}</b></div>` : '';
   out.innerHTML = sum + `<div class="cmpg">${rows.join('')}</div>`;
 }
 document.getElementById('iCmpBtn').onclick = () => setCmp(!cmpMode);
@@ -1494,7 +1743,7 @@ document.getElementById('iDetail').addEventListener('click', e => {
   const b = e.target.closest('[data-equip]'); if (!b) return;
   const it = byName.get(b.dataset.equip), s = slotOf(it);
   if (s === 'weapon' && !allowed('weapon', it)) { state.hero = ''; heroSel.value = ''; }
-  equip(s, it.name); showPage('builder');
+  equip(s, it.name, !!b.dataset.isalt); showPage('builder');
 });
 
 /* ---------- saved builds ---------- */
@@ -1503,6 +1752,7 @@ const msg = (t, err) => { const m = document.getElementById('bMsg'); m.textConte
 function applyBuild(b) {
   const eq = {};
   for (const s of SLOTS) if (b.equipped && b.equipped[s] && byName.has(b.equipped[s])) eq[s] = b.equipped[s];
+  state.altEq = SLOTS.reduce((o, s) => (b.altEq && b.altEq[s] && byName.has(b.altEq[s]) ? (o[s] = b.altEq[s], o) : o), {});
   state.equipped = eq; state.hero = HEROS.some(h => h.id === b.hero) ? b.hero : '';
   state.checked = b.checked || {}; state.partial = b.partial || {}; state.alt = b.alt || {};
   if (b.icons) state.icons = b.icons;
@@ -1513,42 +1763,42 @@ function renderBuilds() {
   const names = Object.keys(builds).sort((a, b) => a.localeCompare(b));
   document.getElementById('buildList').innerHTML = names.length
     ? names.map(n => `<option value="${esc(n)}">${esc(n)}${n === activeBuild ? ' ●' : ''}</option>`).join('')
-    : '<option value="">— нет сохранённых —</option>';
+    : `<option value="">${tr('noSaved')}</option>`;
   if (activeBuild) document.getElementById('buildList').value = activeBuild;
   document.getElementById('activeInd').innerHTML = activeBuild
-    ? `<span class="dot" title="Изменения сохраняются в эту сборку автоматически"></span><span class="nm" title="${esc(activeBuild)}">${esc(activeBuild)}</span><a id="bDetach" title="Дальнейшие изменения не будут попадать в эту сборку">отвязать</a><span id="autoSaved"></span>`
-    : '<span class="muted" style="font-size:13px">не сохранена</span>';
-  document.getElementById('buildName').placeholder = activeBuild ? 'Сохранить как… (новое имя)' : 'Название сборки';
+    ? `<span class="dot" title="${tr('autoTitle')}"></span><span class="nm" title="${esc(activeBuild)}">${esc(activeBuild)}</span><a id="bDetach" title="${tr('detachTitle')}">${tr('detach')}</a><span id="autoSaved"></span>`
+    : `<span class="muted" style="font-size:13px">${tr('notSaved')}</span>`;
+  document.getElementById('buildName').placeholder = activeBuild ? tr('buildNameAs') : tr('buildName');
 }
 document.getElementById('activeInd').addEventListener('click', e => {
-  if (e.target.id === 'bDetach') { const n = activeBuild; setActive(''); msg(`Сборка «${n}» отвязана — изменения больше в неё не пишутся.`); }
+  if (e.target.id === 'bDetach') { const n = activeBuild; setActive(''); msg(tr('detached', n)); }
 });
 document.getElementById('bSave').onclick = () => {
   const typed = document.getElementById('buildName').value.trim();
-  const name = typed || activeBuild || (heroObj()?.heroClass || 'Сборка') + ' ' + new Date().toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-  if (!Object.keys(state.equipped).length) return msg('Сначала наденьте хотя бы один предмет.', true);
+  const name = typed || activeBuild || (heroObj()?.heroClass || tr('buildWord')) + ' ' + new Date().toLocaleString(tr('dateLocale'), {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  if (!buildUnits().length) return msg(tr('equipFirst'), true);
   builds[name] = snapshot(); store.set('builds', builds); setActive(name);
   document.getElementById('buildName').value = '';
-  msg(storageOk ? `Сохранено: «${name}»` : 'Браузер не даёт сохранять — используйте «Скопировать код».', !storageOk);
+  msg(storageOk ? tr('savedB', name) : tr('noStorage'), !storageOk);
 };
 document.getElementById('bLoad').onclick = () => {
   const n = document.getElementById('buildList').value;
-  if (!builds[n]) return msg('Нет выбранной сборки.', true);
-  setActive(''); applyBuild(builds[n]); setActive(n); msg(`Загружено: «${n}» — изменения сохраняются в неё автоматически`);
+  if (!builds[n]) return msg(tr('noBuildSel'), true);
+  setActive(''); applyBuild(builds[n]); setActive(n); msg(tr('loadedB', n));
 };
 document.getElementById('bDel').onclick = () => {
   const btn = document.getElementById('bDel'), n = document.getElementById('buildList').value;
   if (!builds[n]) return;
-  if (btn.dataset.confirm !== n) { btn.dataset.confirm = n; btn.textContent = 'Точно удалить?'; setTimeout(() => { btn.textContent = 'Удалить'; delete btn.dataset.confirm; }, 3000); return; }
-  delete builds[n]; store.set('builds', builds); if (n === activeBuild) setActive(''); renderBuilds(); btn.textContent = 'Удалить'; delete btn.dataset.confirm; msg(`Удалено: «${n}»`);
+  if (btn.dataset.confirm !== n) { btn.dataset.confirm = n; btn.textContent = tr('reallyDelete'); setTimeout(() => { btn.textContent = tr('delete'); delete btn.dataset.confirm; }, 3000); return; }
+  delete builds[n]; store.set('builds', builds); if (n === activeBuild) setActive(''); renderBuilds(); btn.textContent = tr('delete'); delete btn.dataset.confirm; msg(tr('deletedB', n));
 };
 const encode = o => 'TWB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const decode = s => JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^TWB1:/, '')))));
 document.getElementById('bCopy').onclick = async () => {
-  if (!Object.keys(state.equipped).length) return msg('Сборка пустая.', true);
+  if (!buildUnits().length) return msg(tr('buildEmpty'), true);
   const code = encode({...snapshot(), name: activeBuild || document.getElementById('buildName').value.trim() || undefined});
-  try { await navigator.clipboard.writeText(code); msg('Код скопирован — отправьте его другу.'); }
-  catch (e) { document.getElementById('codeRow').classList.add('on'); const t = document.getElementById('codeText'); t.value = code; t.select(); msg('Скопируйте код из поля ниже (Ctrl+C).'); }
+  try { await navigator.clipboard.writeText(code); msg(tr('codeCopied')); }
+  catch (e) { document.getElementById('codeRow').classList.add('on'); const t = document.getElementById('codeText'); t.value = code; t.select(); msg(tr('copyManual')); }
 };
 document.getElementById('bPaste').onclick = () => { const r = document.getElementById('codeRow'); r.classList.toggle('on'); if (r.classList.contains('on')) { document.getElementById('codeText').value = ''; document.getElementById('codeText').focus(); } };
 document.getElementById('bApply').onclick = () => {
@@ -1557,14 +1807,29 @@ document.getElementById('bApply').onclick = () => {
     setActive(''); applyBuild(b);
     if (b.name) document.getElementById('buildName').value = b.name;
     document.getElementById('codeRow').classList.remove('on');
-    msg('Сборка загружена из кода. Нажмите «Сохранить», чтобы оставить её у себя.');
-  } catch (e) { msg('Не получилось прочитать код — проверьте, что он скопирован целиком.', true); }
+    msg(tr('codeLoaded'));
+  } catch (e) { msg(tr('codeBad'), true); }
 };
 renderBuilds();
-if (!storageOk) msg('Этот браузер не сохраняет данные страницы — используйте «Скопировать код».', true);
+if (!storageOk) msg(tr('storageOff'), true);
 
 /* ---------- init ---------- */
 renderBuilder(); renderBossList(); renderItemList();
+
+/* ---------- language switch ---------- */
+function setLang(l) {
+  if (!I18N[l] || l === LANG) return;
+  LANG = l; store.set('lang', l);
+  tip.style.display = 'none';
+  applyStatic();
+  fillHeroSel(); fillIconSel(); fillItemSelects(); fillStatSel();
+  renderBuilds(); renderBuilder(); renderIcons(); renderChar();
+  renderBossList(); if (curBoss) renderBoss(curBoss);
+  renderTypeChips(); renderStatChips();
+  if (cmpMode) renderCmp(); else if (curItem) selectItem(curItem.name);
+  renderItemList();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 })();
 </script>
 </body>
