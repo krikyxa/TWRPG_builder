@@ -212,6 +212,7 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .sst{display:flex;justify-content:space-between;gap:8px}
 .prc{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:14px}
 .prc.off{opacity:.55}
+.skdesc{margin-top:6px;font-size:13px;color:var(--muted)}.skdesc summary{cursor:pointer}.skdesc div{margin:2px 0 2px 14px}
 .assump{font-size:13px;margin-top:6px}.assump ul{padding-left:18px;margin:4px 0}
 @media (max-width:1100px){#simGrid{grid-template-columns:1fr}}
 
@@ -1874,9 +1875,9 @@ ru: {
   sName: 'Название', sBasis: 'Основа', bMain: 'Main Stat ×', bAtk: 'Attack Damage ×', bFlat: 'Фикс. урон',
   sCoef: 'Коэф.', sCd: 'КД, с', sCast: 'Каст, с', sHits: 'Ударов', sType: 'Тип', tSkill: 'Скилл', tDot: 'DoT (периодич.)',
   sDmg: 'Урон', dMag: 'магический', dPhys: 'физический', dPure: 'чистый', sElem: 'Стихия', sCrit: 'Может крит',
-  skillsNote: 'Порядок = приоритет каста. Данных по формулам скиллов героев в базе нет — коэффициенты, КД и каст задаются вручную (из игры).',
+  skillsNote: 'Порядок = приоритет каста. Скиллы класса берутся из базы twrpg-info: КД и коэффициенты распознаны из текста — сверяйте с описанием. Времени каста в базе нет: стоит 0.5 с, меняйте при необходимости.',
   noSkills: 'Скиллов нет — считается только автоатака и эффекты предметов.',
-  procs: 'Эффекты предметов (распознаны из описаний)', noProcs: 'В надетых предметах не найдено урона вида «MAIN STAT X n».',
+  procs: 'Пассивки класса и эффекты предметов (распознаны из описаний)', noProcs: 'В надетых предметах не найдено урона вида «MAIN STAT X n».',
   chance: 'шанс', every: 'каждая N-я атака', onAtk: 'каждая атака', byCd: 'по КД',
   pTrig: 'Триггер', pCh: 'Шанс, %', pN: 'Каждая N-я', pCdv: 'КД, с', trAtk: 'С атаки', trChance: 'Шанс', trEvery: 'N-я атака', trCd: 'По КД',
   specs: 'Бонусы специализаций (найдены в предметах)', noSpecs: 'Нет распознанных бонусов к урону скиллов для этого класса.',
@@ -1894,7 +1895,9 @@ ru: {
 <li>Эффекты предметов «MAIN STAT X n» считаются с множителем Proc Damage% и Damage Dealt%.</li>
 <li>Rotation: скиллы кастуются по приоритету, как только готовы; во время каста автоатаки не идут. Предметные эффекты по КД не блокируют атаку.</li>
 <li>Точные формулы TWRPG и базовые статы героя могут отличаться — поэтому всё редактируемое. Для сравнения предметов важна не абсолютная цифра, а дельта (кнопка «базa»).</li></ul>`,
-  sec: 'с', dels: 'Удалить'
+  sec: 'с', dels: 'Удалить',
+  sCoefM: 'Main×', sCoefA: 'Atk×', sFlat: 'Фикс.', addAll: '＋ Все скиллы с уроном', clsSkills: 'Скиллы класса:', fromGame: 'Описание из игры',
+  noClsSkills: 'нет данных по классу', heroProc: 'Пассивки класса и эффекты предметов (распознаны из описаний)'
 },
 en: {
   navSim: 'Simulation', simHero: 'Class & equipment', simAnyHero: '— pick a class —',
@@ -1907,9 +1910,9 @@ en: {
   sName: 'Name', sBasis: 'Scales with', bMain: 'Main Stat ×', bAtk: 'Attack Damage ×', bFlat: 'Flat damage',
   sCoef: 'Coef.', sCd: 'CD, s', sCast: 'Cast, s', sHits: 'Hits', sType: 'Type', tSkill: 'Skill', tDot: 'DoT (periodic)',
   sDmg: 'Damage', dMag: 'magic', dPhys: 'physical', dPure: 'pure', sElem: 'Element', sCrit: 'Can crit',
-  skillsNote: 'Order = cast priority. The data has no hero skill formulas — enter coefficients, cooldowns and cast time yourself (from the game).',
+  skillsNote: 'Order = cast priority. Class skills come from the twrpg-info data: cooldowns and coefficients are parsed from the text — check them against the description. Cast time is not in the data: 0.5 s is assumed, adjust as needed.',
   noSkills: 'No skills — only auto attacks and item effects are counted.',
-  procs: 'Item effects (parsed from descriptions)', noProcs: 'No “MAIN STAT X n” damage found on the equipped items.',
+  procs: 'Class passives & item effects (parsed from descriptions)', noProcs: 'No “MAIN STAT X n” damage found on the equipped items.',
   chance: 'chance', every: 'every Nth attack', onAtk: 'every attack', byCd: 'on cooldown',
   pTrig: 'Trigger', pCh: 'Chance, %', pN: 'Every Nth', pCdv: 'CD, s', trAtk: 'On attack', trChance: 'Chance', trEvery: 'Nth attack', trCd: 'On cooldown',
   specs: 'Specialty bonuses (found on items)', noSpecs: 'No skill-damage bonuses recognised for this class.',
@@ -1927,7 +1930,9 @@ en: {
 <li>Item “MAIN STAT X n” effects use Proc Damage% and Damage Dealt%.</li>
 <li>Rotation: skills are cast by priority as soon as they are ready; auto attacks pause while casting. Item cooldown effects don’t block attacks.</li>
 <li>Exact TWRPG formulas and hero base stats may differ, so everything is editable. For comparing items the delta matters more than the absolute number (use the baseline button).</li></ul>`,
-  sec: 's', dels: 'Delete'
+  sec: 's', dels: 'Delete',
+  sCoefM: 'Main×', sCoefA: 'Atk×', sFlat: 'Flat', addAll: '＋ All damaging skills', clsSkills: 'Class skills:', fromGame: 'In-game description',
+  noClsSkills: 'no class data', heroProc: 'Class passives & item effects (parsed from descriptions)'
 }};
 const ts = (k, ...a) => { const v = (SI[LANG] || SI.ru)[k] ?? SI.ru[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 Object.assign(I18N.ru, {navSim: SI.ru.navSim}); Object.assign(I18N.en, {navSim: SI.en.navSim}); applyStatic();
@@ -1936,6 +1941,8 @@ const SIM_DEF = {follow: true, hero: '', eq: {}, skills: {}, specMap: {}, procs:
   p: {main: 0, dmg: 0, interval: 1, crit: 0, critm: 1.5, mainAtk: 0, phys: 0, mag: 0, dur: 60, auto: true}};
 const SIM = Object.assign({}, SIM_DEF, store.get('sim', {}));
 SIM.p = Object.assign({}, SIM_DEF.p, SIM.p || {});
+Object.values(SIM.skills || {}).forEach(arr => arr.forEach(s => { if (s.basis !== undefined) {   // first version stored basis + coef
+  s.coefM = s.basis === 'main' ? s.coef : 0; s.coefA = s.basis === 'atk' ? s.coef : 0; s.flat = s.basis === 'flat' ? s.coef : 0; delete s.basis; delete s.coef; s.desc = s.desc || []; } }));
 const simSave = () => store.set('sim', SIM);
 const simHero = () => HEROS.find(h => h.id === (SIM.follow ? state.hero : SIM.hero));
 const simEq = () => SIM.follow ? state.equipped : SIM.eq;
@@ -1949,6 +1956,16 @@ const pf = v => +(v * 100).toFixed(2) + '%';
 
 /* --- parsing item descriptions --- */
 const simLines = it => [...asArr(it.stats && it.stats.passive), ...asArr(it.stats && it.stats.active)].filter(x => typeof x === 'string');
+const HSKILLS = D.hskills || [];
+function dmgExpr(l) {   // "(MAIN STAT X 7.5) magic damage" / "Attack Damage X 0.5 + AGI X 2.5 ..." -> coefficients
+  if (!/damage/i.test(l) || /heal|shield|absorb|restor|damage taken|damage reduction|reduces? damage/i.test(l)) return null;
+  let main = 0, atk = 0;
+  for (const m of l.matchAll(/(?:MAIN STAT|STR|AGI|INT|\((?:STR|AGI|INT)\s*\+\s*(?:STR|AGI|INT)\))\s*[xX×]\s*(\d*\.?\d+)(%?)/g)) if (!m[2]) main += +m[1];
+  for (const m of l.matchAll(/(?:ATK DMG(?: DEALT)?|Attack Damage)\s*[xX×]\s*(\d*\.?\d+)(%?)/gi)) atk += m[2] ? +m[1] / 100 : +m[1];
+  if (!main && !atk) return null;
+  const avg = l.match(/averages?\s+(\d*\.?\d+)/i), k = avg ? +avg[1] : 1;
+  return {main: main * k, atk: atk * k, dmg: /pure/i.test(l) ? 'pure' : /physical/i.test(l) ? 'phys' : /magic/i.test(l) ? 'magic' : null};
+}
 function parseProcs(names) {
   const out = [];
   names.forEach(n => {
@@ -1959,17 +1976,31 @@ function parseProcs(names) {
     const cdm = all.match(/cooldown\s*:?\s*(\d+(?:\.\d+)?)/i);
     const trig = ev ? 'every' : ch ? 'chance' : onA ? 'atk' : 'cd';
     lines.forEach((l, i) => {
-      if (!/damage/i.test(l) || /heal|regen|reduces? damage|damage taken|damage reduction/i.test(l)) return;
-      let main = 0, atk = 0, any = false;
-      for (const m of l.matchAll(/MAIN STAT\s*[xX×]\s*(\d+(?:\.\d+)?)(%?)/g)) { if (!m[2]) { main += +m[1]; any = true; } }
-      for (const m of l.matchAll(/(?:ATK DMG(?: DEALT)?|Attack Damage)\s*[xX×]\s*(\d+(?:\.\d+)?)(%?)/gi)) { atk += m[2] ? +m[1] / 100 : +m[1]; any = true; }
-      if (!any) return;
-      const avg = l.match(/averages?\s+(\d+(?:\.\d+)?)/i), k = avg ? +avg[1] : 1; main *= k; atk *= k;
-      out.push({key: n + '|' + i, item: n, text: l, main, atk, dmg: /pure/i.test(l) ? 'pure' : /physical/i.test(l) ? 'phys' : 'magic',
+      const e = dmgExpr(l); if (!e) return;
+      out.push({key: n + '|' + i, item: n, text: l, main: e.main, atk: e.atk, dmg: e.dmg || 'magic',
         trig, chance: ch ? +ch[1] / 100 : 1, every: ev ? +ev[1] : 1, cd: cdm ? +cdm[1] : 0});
     });
   });
   return out;
+}
+function parseHeroProcs(cls) {   // class passives that deal damage on attacks / every N attacks / on a timer
+  const out = [];
+  HSKILLS.filter(s => s.heroClass === cls).forEach(s => asArr(s.passive).forEach((l, i) => {
+    const e = dmgExpr(l); if (!e) return;
+    const ev = l.match(/(\d+)(?:st|nd|rd|th)\s+(?:consecutive\s+)?(?:attack|slash|hit)/i), ch = l.match(/(\d+(?:\.\d+)?)\s*%\s*chance/i), cdm = l.match(/every\s+(\d*\.?\d+)\s*seconds?/i);
+    const onA = /on (?:every |each )?(?:basic )?attack|every attack|each attack|attacks?,? (?:deal|inflict|send)|basic attacks?|landing attacks/i.test(l);
+    const trig = ev ? 'every' : ch ? 'chance' : cdm ? 'cd' : onA ? 'atk' : null; if (!trig) return;
+    out.push({key: 'h|' + s.name + '|' + i, item: s.name, hero: true, text: l, main: e.main, atk: e.atk, dmg: e.dmg || 'magic',
+      trig, chance: ch ? +ch[1] / 100 : 1, every: ev ? +ev[1] : 1, cd: cdm ? +cdm[1] : 0});
+  }));
+  return out;
+}
+function skillFromData(hs) {   // class skill from the data -> editable simulation skill
+  const ex = asArr(hs.active).map(dmgExpr).filter(Boolean);
+  const M = ex.reduce((s, x) => s + x.main, 0), A = ex.reduce((s, x) => s + x.atk, 0);
+  const dmg = (ex.find(x => x.dmg) || {}).dmg || (!M && A ? 'phys' : 'magic');
+  return Object.assign(newSkill(hs.name), {coefM: +M.toFixed(3), coefA: +A.toFixed(3), cd: hs.cooldown || 0, cast: 0.5, dmg, hotkey: hs.hotkey || '',
+    desc: asArr(hs.active).filter(x => typeof x === 'string'), on: !!(ex.length && hs.cooldown)});
 }
 function parseSpecs(names, cls) {
   const out = [];
@@ -1984,16 +2015,6 @@ function parseSpecs(names, cls) {
   return out;
 }
 const specCand = s => s.replace(/^(improved|enhanced|empowered|upgraded|advanced|increases?|improves?|enhances?)\s+/i, '').split(/:|'s |\s-\s|\./)[0].trim();
-function classHints(cls) {
-  const set = new Set();
-  ITEMS.forEach(it => asArr(it.stats && it.stats.spec).forEach(l => {
-    if (typeof l !== 'string') return; const p = l.split(' - ');
-    if (p.length < 2 || p[0].trim().toLowerCase() !== String(cls).toLowerCase()) return;
-    const c = specCand(p.slice(1).join(' - ')); if (c && c.length < 32 && !/specialt/i.test(c) && /^[A-Z]/.test(c)) set.add(c);
-  }));
-  return [...set].slice(0, 14);
-}
-
 /* --- engine --- */
 function simCompute(eq, hero) {
   const names = SLOTS.map(s => eq[s]).filter(Boolean);
@@ -2014,11 +2035,11 @@ function simRun(eq, hero) {
     const id = SIM.specMap[sp.key] !== undefined ? SIM.specMap[sp.key] : autoSpec(sp, simSkills());
     if (id) specBonus.set(id, (specBonus.get(id) || 0) + sp.pct);
   });
-  const procs = parseProcs(c.names).map(p => Object.assign({on: p.trig !== 'cd' || p.cd > 0}, p, SIM.procs[p.key] || {}));
+  const procs = [...parseProcs(c.names), ...parseHeroProcs(cls)].map(p => Object.assign({on: p.trig !== 'cd' || p.cd > 0}, p, SIM.procs[p.key] || {}));
   const src = new Map(), add = (k, label, dmg, n = 0) => { const o = src.get(k) || {label, dmg: 0, n: 0}; o.dmg += dmg; o.n += n; src.set(k, o); };
-  const procDmg = p => (p.main * c.main + p.atk * c.atk) * (1 + (c.tot.procdamagepercent || 0)) * c.dealt * red(p.dmg);
+  const procDmg = p => (p.main * c.main + p.atk * c.atk) * (p.hero ? 1 + (c.tot.skilldamagepercent || 0) : 1 + (c.tot.procdamagepercent || 0)) * c.dealt * red(p.dmg);
   const skillDmg = s => {
-    const base = s.basis === 'flat' ? s.coef : s.coef * (s.basis === 'atk' ? c.atk : c.main);
+    const base = s.coefM * c.main + s.coefA * c.atk + s.flat;
     const aff = (c.tot['affinity' + s.elem + 'percent'] || 0) + (s.elem ? (c.tot.allaffinitypercent || 0) : 0);
     return base * Math.max(1, s.hits) * (1 + (c.tot.skilldamagepercent || 0) + (s.type === 'dot' ? c.tot.periodicdamagepercent || 0 : 0) + (specBonus.get(s.id) || 0)) *
       (1 + aff) * c.dealt * red(s.dmg) * (s.crit ? c.critAvg : 1);
@@ -2071,28 +2092,30 @@ function renderSim() {
     <label class="chk"><input type="checkbox" data-sp="auto"${P.auto ? ' checked' : ''}> ${ts('pAuto')}</label></div></div>`;
   renderSimSkills(); renderSimResult();
 }
-function skillRow(s, i, n) {
+function skillRow(s) {
   const f = (k, w) => `<input type="number" step="any" min="0" data-sk="${s.id}:${k}" value="${s[k]}" style="width:${w}px">`;
   return `<div class="skrow${s.on ? '' : ' off'}"><div class="skh"><input type="checkbox" data-sk="${s.id}:on"${s.on ? ' checked' : ''}>
-    <input type="text" data-sk="${s.id}:name" value="${esc(s.name)}" placeholder="${ts('sName')}" class="skname">
+    ${s.hotkey ? `<span class="tagalt">${esc(s.hotkey)}</span>` : ''}<input type="text" data-sk="${s.id}:name" value="${esc(s.name)}" placeholder="${ts('sName')}" class="skname">
     <a class="simx" data-skmv="${s.id}:-1" title="↑">↑</a><a class="simx" data-skmv="${s.id}:1" title="↓">↓</a><a class="simx" data-skdel="${s.id}" title="${ts('dels')}">×</a></div>
-    <div class="skf">${sel([['main', ts('bMain')], ['atk', ts('bAtk')], ['flat', ts('bFlat')]], s.basis, `data-sk="${s.id}:basis"`)}
-    <label>${ts('sCoef')} ${f('coef', 70)}</label><label>${ts('sCd')} ${f('cd', 56)}</label><label>${ts('sCast')} ${f('cast', 56)}</label><label>${ts('sHits')} ${f('hits', 46)}</label></div>
+    <div class="skf"><label>${ts('sCoefM')} ${f('coefM', 62)}</label><label>${ts('sCoefA')} ${f('coefA', 62)}</label><label>${ts('sFlat')} ${f('flat', 70)}</label></div>
+    <div class="skf"><label>${ts('sCd')} ${f('cd', 56)}</label><label>${ts('sCast')} ${f('cast', 56)}</label><label>${ts('sHits')} ${f('hits', 46)}</label></div>
     <div class="skf">${sel([['skill', ts('tSkill')], ['dot', ts('tDot')]], s.type, `data-sk="${s.id}:type"`)}
     ${sel([['magic', ts('dMag')], ['phys', ts('dPhys')], ['pure', ts('dPure')]], s.dmg, `data-sk="${s.id}:dmg"`)}
     ${sel(Object.entries(SIM_ELEM), s.elem, `data-sk="${s.id}:elem" title="${ts('sElem')}"`)}
-    <label class="chk"><input type="checkbox" data-sk="${s.id}:crit"${s.crit ? ' checked' : ''}> ${ts('sCrit')}</label></div></div>`;
+    <label class="chk"><input type="checkbox" data-sk="${s.id}:crit"${s.crit ? ' checked' : ''}> ${ts('sCrit')}</label></div>
+    ${s.desc && s.desc.length ? `<details class="skdesc"><summary>${ts('fromGame')}</summary>${s.desc.map(x => `<div>${esc(x)}</div>`).join('')}</details>` : ''}</div>`;
 }
 function renderSimSkills() {
   const h = simHero(), sk = simSkills(), have = new Set(sk.map(s => s.name.toLowerCase()));
-  const hints = h ? classHints(h.heroClass).filter(x => !have.has(x.toLowerCase())) : [];
+  const cls = h ? HSKILLS.filter(x => x.heroClass === h.heroClass && (x.cooldown !== undefined || asArr(x.active).length)).sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
+  const avail = cls.filter(x => !have.has(x.name.toLowerCase()));
   simEl('simMid').innerHTML = `<div class="box"><h2>${ts('simSkills')}</h2>
     <div class="muted" style="font-size:13px;margin-bottom:8px">${ts('skillsNote')}</div>
-    <div class="cbtns"><button class="btn" id="skAdd">${ts('addSkill')}</button></div>
-    ${h ? `<div class="hints"><span class="muted">${ts('hint')}</span> ${hints.map(x => `<button class="sfchip" data-skhint="${esc(x)}">＋ ${esc(x)}</button>`).join('') || `<span class="muted">${ts('noHint')}</span>`}</div>` : `<div class="muted">${ts('needClass')}</div>`}
-    ${sk.map((s, i) => skillRow(s, i, sk.length)).join('') || `<div class="muted" style="margin:8px 0">${ts('noSkills')}</div>`}</div>`;
+    <div class="cbtns"><button class="btn" id="skAdd">${ts('addSkill')}</button>${avail.length ? `<button class="btn" id="skAddAll">${ts('addAll')}</button>` : ''}</div>
+    ${h ? `<div class="hints"><span class="muted">${ts('clsSkills')}</span> ${avail.map(x => `<button class="sfchip" data-skhint="${esc(x.name)}" title="${esc(asArr(x.active).join(' ').slice(0, 300))}">＋ ${esc(x.hotkey || '')} ${esc(x.name)}</button>`).join('') || `<span class="muted">${cls.length ? '✓' : ts('noClsSkills')}</span>`}</div>` : `<div class="muted">${ts('needClass')}</div>`}
+    ${sk.map(skillRow).join('') || `<div class="muted" style="margin:8px 0">${ts('noSkills')}</div>`}</div>`;
 }
-function newSkill(name = '') { return {id: 's' + Date.now().toString(36) + (simUid++), name, on: true, basis: 'main', coef: 10, cd: 5, cast: 0.5, hits: 1, type: 'skill', dmg: 'magic', elem: '', crit: false}; }
+function newSkill(name = '') { return {id: 's' + Date.now().toString(36) + (simUid++), name, on: true, coefM: 0, coefA: 0, flat: 0, cd: 5, cast: 0.5, hits: 1, type: 'skill', dmg: 'magic', elem: '', crit: false, hotkey: '', desc: []}; }
 
 function lineChart(cum, T, cmp) {
   const W = 420, H = 130, pad = 4, mx = Math.max(1, cum[cum.length - 1], cmp ? cmp[cmp.length - 1] : 0);
@@ -2152,7 +2175,8 @@ pSim.addEventListener('click', e => {
   const cl = t.closest('[data-simclr]'); if (cl) { simDetach(); delete SIM.eq[cl.dataset.simclr]; simSave(); renderSim(); return; }
   if (t.closest('#simSync')) { SIM.follow = true; simSave(); renderSim(); return; }
   if (t.closest('#skAdd')) { simSkills().push(newSkill((LANG === 'ru' ? 'Скилл ' : 'Skill ') + (simSkills().length + 1))); simSave(); renderSim(); return; }
-  const hint = t.closest('[data-skhint]'); if (hint) { simSkills().push(newSkill(hint.dataset.skhint)); simSave(); renderSim(); return; }
+  const hint = t.closest('[data-skhint]'); if (hint) { const hs = HSKILLS.find(x => x.heroClass === simHero().heroClass && x.name === hint.dataset.skhint); simSkills().push(hs ? skillFromData(hs) : newSkill(hint.dataset.skhint)); simSave(); renderSim(); return; }
+  if (t.closest('#skAddAll')) { const have = new Set(simSkills().map(s => s.name.toLowerCase())); HSKILLS.filter(x => x.heroClass === simHero().heroClass && !have.has(x.name.toLowerCase())).sort((a, b) => (a.order || 0) - (b.order || 0)).map(skillFromData).filter(s => s.on).forEach(s => simSkills().push(s)); simSave(); renderSim(); return; }
   const del = t.closest('[data-skdel]'); if (del) { SIM.skills[simKey()] = simSkills().filter(s => s.id !== del.dataset.skdel); simSave(); renderSim(); return; }
   const mv = t.closest('[data-skmv]'); if (mv) {
     const [id, d] = mv.dataset.skmv.split(':'), a = simSkills(), i = a.findIndex(s => s.id === id), j = i + +d;
@@ -2166,7 +2190,7 @@ const simChange = e => {
   if (t.dataset.sp) { SIM.p[t.dataset.sp] = t.type === 'checkbox' ? t.checked : num(t.value); simSave(); renderSimResult(); return; }
   if (t.dataset.sk) {
     const [id, k] = t.dataset.sk.split(':'), s = simSkills().find(x => x.id === id); if (!s) return;
-    s[k] = t.type === 'checkbox' ? t.checked : ['coef', 'cd', 'cast', 'hits'].includes(k) ? Math.max(0, num(t.value)) : t.value;
+    s[k] = t.type === 'checkbox' ? t.checked : ['coefM', 'coefA', 'flat', 'cd', 'cast', 'hits'].includes(k) ? Math.max(0, num(t.value)) : t.value;
     simSave(); if (k === 'on') t.closest('.skrow').classList.toggle('off', !s.on);
     renderSimResult(); return;
   }

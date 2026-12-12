@@ -2,6 +2,7 @@ import json, sys
 src = sys.argv[1]
 L = lambda f: json.load(open(f"{src}/{f}", encoding='utf-8'))
 items, bosses, skills, heros = L('items.json'), L('bosses.json'), L('skills-boss.json'), L('heros.json')
+hskills = [{k: s[k] for k in ('name','heroClass','hotkey','cooldown','order','active','passive','toggle','proc_rate') if s.get(k) not in (None, [], '')} for s in L('skills.json')]
 icons = set(open(sys.argv[2]).read().split('\n'))
 out_items = []
 for i in items:
@@ -22,7 +23,7 @@ for b in bosses:
     d = dict(b)
     d['skillinfo'] = {n: sk.get(b['name'], {}).get(n) for n in b.get('spells', []) if sk.get(b['name'], {}).get(n)}
     out_b.append(d)
-data = {'items': out_items, 'bosses': out_b, 'heros': heros}
+data = {'items': out_items, 'bosses': out_b, 'heros': heros, 'hskills': hskills}
 s = json.dumps(data, ensure_ascii=False, separators=(',',':'))
 open(sys.argv[3] if len(sys.argv)>3 else 'data.js','w', encoding='utf-8').write('window.TW_DATA=' + s.replace('</', '<\\/') + ';')
 print(len(s)//1024, 'KB', len(out_items), len(out_b), sum(len(b['skillinfo']) for b in out_b), 'skills matched of', len(skills))
