@@ -174,6 +174,47 @@ input,select{background:#111;color:var(--text);border:1px solid #444;border-radi
 .prow:hover{background:#2c2c2c}
 .prow .meta{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
 
+/* simulation tab */
+#simGrid{display:grid;grid-template-columns:310px minmax(340px,1fr) minmax(360px,1.1fr);gap:12px;align-items:start}
+#simLeft{display:flex;flex-direction:column;gap:12px}
+.simsync{display:flex;gap:8px;align-items:center;margin:8px 0}
+.simslot{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #2e2e2e;min-height:40px}
+.simslot .sl{width:62px;font-size:13px;flex:none}
+.simslot .nm{flex:1;min-width:0;font-size:14px}
+.simx{color:var(--muted);cursor:pointer;padding:0 5px;font:16px Arial,sans-serif;user-select:none}
+.simx:hover{color:#ff8a80}
+.simform{display:grid;gap:6px}
+.simform label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.simform input[type=number]{width:90px}
+.simform label.chk,.skf label.chk{justify-content:flex-start}
+.skrow{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:8px;margin-bottom:8px}
+.skrow.off{opacity:.55}
+.skh{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.skname{flex:1;min-width:0}
+.skf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px;font-size:13px}
+.skf label{display:flex;gap:5px;align-items:center;color:var(--muted)}
+.skf input[type=number]{padding:3px 5px}
+.skf select{padding:3px 5px;font-size:13px}
+.hints{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px;font-size:13px}
+.hints .sfchip{color:var(--text);cursor:pointer;font:inherit;font-size:13px}
+.hints .sfchip:hover{border-color:var(--accent)}
+.simbig{display:flex;gap:24px;margin-bottom:8px}
+.simbig>div{display:flex;flex-direction:column}
+.simbig b{font-size:28px;font-weight:normal;color:var(--accent)}
+#p-sim .up{color:#7ad07f;font-size:13px}#p-sim .dn{color:#ff8a80;font-size:13px}
+.simchart{width:100%;height:130px;background:#1b1b1b;border-radius:4px;margin-top:4px}
+.bar{display:inline-block;width:70px;height:7px;background:#333;border-radius:4px;vertical-align:middle;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.crow{display:flex;gap:8px;align-items:center;padding:2px 0;font-size:14px}
+.crow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow b{font-weight:normal;min-width:70px;text-align:right}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:14px}
+.sst{display:flex;justify-content:space-between;gap:8px}
+.prc{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:14px}
+.prc.off{opacity:.55}
+.assump{font-size:13px;margin-top:6px}.assump ul{padding-left:18px;margin:4px 0}
+@media (max-width:1100px){#simGrid{grid-template-columns:1fr}}
+
 /* tooltip */
 #tip{position:fixed;z-index:60;pointer-events:none;display:none;max-width:420px;background:rgba(12,12,12,.97);border:1px solid #000;border-radius:6px;padding:10px 12px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
 .card .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
@@ -249,6 +290,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
     <button data-page="items" data-i18n="navItems">Предметы</button>
     <button data-page="char" data-i18n="navChar">Персонаж</button>
     <button data-page="icons" data-i18n="navIcons">Иконки</button>
+    <button data-page="sim" data-i18n="navSim">Симуляция</button>
   </nav>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ru" title="Русский">RU</button>
@@ -377,6 +419,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 20px;color:var(--muted);fon
         <div class="scroll" id="invList"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ===== Damage simulation ===== -->
+  <section class="page" id="p-sim">
+    <div id="simGrid"><div class="cleft" id="simLeft"></div><div id="simMid"></div><div id="simRight"></div></div>
   </section>
 
   <section class="page" id="p-icons">
@@ -748,7 +795,7 @@ function showPage(p) {
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   tip.style.display = 'none';
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { showPage(b.dataset.page); if (b.dataset.page === 'char') renderChar(); });
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { showPage(b.dataset.page); if (b.dataset.page === 'char') renderChar(); if (b.dataset.page === 'sim') renderSim(); });
 document.addEventListener('click', e => {
   const gi = e.target.closest('[data-goto-item]');
   if (gi && !e.target.closest('#picker')) { e.preventDefault(); showPage('items'); selectItem(gi.dataset.gotoItem); return; }
@@ -789,7 +836,7 @@ const heroObj = () => HEROS.find(h => h.id === state.hero);
 function slotOf(it) { return SLOTS.find(s => SLOT_TYPES[s].includes(it.type)); }
 function allowed(slot, it) {
   if (!SLOT_TYPES[slot].includes(it.type)) return false;
-  const h = heroObj();
+  const h = pickCb ? simHero() : heroObj();
   if (slot === 'weapon' && h && h.wearable && !h.wearable.includes(it.type)) return false;
   return true;
 }
@@ -1095,21 +1142,21 @@ document.getElementById('crafting').addEventListener('click', e => {
 });
 
 /* ---------- picker ---------- */
-let pickSlot = null, pickAll = false, pickAlt = false;
+let pickSlot = null, pickAll = false, pickAlt = false, pickCb = null;   // pickCb: custom target (simulation tab)
 const picker = document.getElementById('picker'), pickSearch = document.getElementById('pickSearch');
-function openPicker(slot, alt = false) {
-  pickSlot = slot; pickAlt = alt; pickAll = false; pickSearch.value = ''; picker.classList.add('on'); renderPick(); pickSearch.focus();
+function openPicker(slot, alt = false, cb = null) {
+  pickCb = cb; pickSlot = slot; pickAlt = alt; pickAll = false; pickSearch.value = ''; picker.classList.add('on'); renderPick(); pickSearch.focus();
 }
-function closePicker() { picker.classList.remove('on'); tip.style.display = 'none'; }
+function closePicker() { pickCb = null; picker.classList.remove('on'); tip.style.display = 'none'; }
 function renderPick() {
   const q = pickSearch.value.trim().toLowerCase();
   const match = it => SLOT_TYPES[pickSlot].includes(it.type) && (!q || it.name.toLowerCase().includes(q));
   const hidden = ITEMS.filter(it => match(it) && !allowed(pickSlot, it)).length;
   const list = ITEMS.filter(it => match(it) && (pickAll || allowed(pickSlot, it)))
     .sort((a, b) => (b.level || 0) - (a.level || 0) || (b.grade || 0) - (a.grade || 0) || a.name.localeCompare(b.name));
-  const h = heroObj();
+  const h = pickCb ? simHero() : heroObj();
   const note = hidden && h ? `<div class="prow" data-showall="1" style="color:var(--accent);font-size:14px">${pickAll ? tr('showingAll') : tr('hiddenN', hidden, esc(h.heroClass))}<u>${pickAll ? tr('onlyFit') : tr('showAll')}</u></div>` : '';
-  document.getElementById('pickList').innerHTML = (pickAlt ? `<div class="muted" style="padding:2px 6px 6px;font-size:13px"><span class="tagalt">Alt</span> ${SLOT_LABEL[pickSlot]}</div>` : '') + note + (eqGet(pickSlot, pickAlt) ? `<div class="prow" data-choose=""><span class="muted">${tr('removeItem')}</span></div>` : '') +
+  document.getElementById('pickList').innerHTML = (pickAlt ? `<div class="muted" style="padding:2px 6px 6px;font-size:13px"><span class="tagalt">Alt</span> ${SLOT_LABEL[pickSlot]}</div>` : '') + note + ((pickCb ? simEq()[pickSlot] : eqGet(pickSlot, pickAlt)) ? `<div class="prow" data-choose=""><span class="muted">${tr('removeItem')}</span></div>` : '') +
     list.map(it => `<div class="prow" data-choose="${esc(it.name)}" data-item="${esc(it.name)}">${icon(it.name, 'md')}
       <span style="color:${col(it.color)}">${esc(it.name)}</span>
       <span class="meta">${[it.level ? 'Lv ' + it.level : '', esc(gradeLabel(it))].filter(Boolean).join(' · ')}<br>${esc(it.type.replace('Weapon ', ''))}</span></div>`).join('') ||
@@ -1123,6 +1170,7 @@ picker.addEventListener('click', e => {
   const r = e.target.closest('[data-choose]');
   if (r) {
     const it = byName.get(r.dataset.choose);
+    if (pickCb) { const cb = pickCb; closePicker(); cb(r.dataset.choose || null); return; }
     if (it && !allowed(pickSlot, it)) { state.hero = ''; heroSel.value = ''; }
     equip(pickSlot, r.dataset.choose || null, pickAlt); closePicker();
   }
@@ -1813,6 +1861,325 @@ document.getElementById('bApply').onclick = () => {
 renderBuilds();
 if (!storageOk) msg(tr('storageOff'), true);
 
+/* =================== DAMAGE SIMULATION =================== */
+const SI = {
+ru: {
+  navSim: 'Симуляция', simHero: 'Класс и экипировка', simAnyHero: '— выберите класс —',
+  simFollow: 'Берётся из билдера', simOwn: 'Своя экипировка', simSync: '↺ Как в билдере',
+  simPick: 'Выбрать', simEmpty: 'Не выбрано', simBase: 'Параметры персонажа и цели',
+  pMain: 'Базовый Main Stat', pDmg: 'Базовый Attack Damage', pInt: 'Интервал атаки, с', pCrit: 'Базовый шанс крита, %',
+  pCritM: 'Крит-множитель (база), x', pMainAtk: 'Attack Damage за 1 Main Stat', pPhys: 'Сниж. физ. урона цели, %', pMag: 'Сниж. маг. урона цели, %',
+  pDur: 'Длительность боя, с', pAuto: 'Использовать автоатаки',
+  simSkills: 'Скиллы', addSkill: '＋ Добавить скилл', hint: 'Подсказки по классу:', noHint: 'нет данных по классу',
+  sName: 'Название', sBasis: 'Основа', bMain: 'Main Stat ×', bAtk: 'Attack Damage ×', bFlat: 'Фикс. урон',
+  sCoef: 'Коэф.', sCd: 'КД, с', sCast: 'Каст, с', sHits: 'Ударов', sType: 'Тип', tSkill: 'Скилл', tDot: 'DoT (периодич.)',
+  sDmg: 'Урон', dMag: 'магический', dPhys: 'физический', dPure: 'чистый', sElem: 'Стихия', sCrit: 'Может крит',
+  skillsNote: 'Порядок = приоритет каста. Данных по формулам скиллов героев в базе нет — коэффициенты, КД и каст задаются вручную (из игры).',
+  noSkills: 'Скиллов нет — считается только автоатака и эффекты предметов.',
+  procs: 'Эффекты предметов (распознаны из описаний)', noProcs: 'В надетых предметах не найдено урона вида «MAIN STAT X n».',
+  chance: 'шанс', every: 'каждая N-я атака', onAtk: 'каждая атака', byCd: 'по КД',
+  pTrig: 'Триггер', pCh: 'Шанс, %', pN: 'Каждая N-я', pCdv: 'КД, с', trAtk: 'С атаки', trChance: 'Шанс', trEvery: 'N-я атака', trCd: 'По КД',
+  specs: 'Бонусы специализаций (найдены в предметах)', noSpecs: 'Нет распознанных бонусов к урону скиллов для этого класса.',
+  specTo: 'применить к', specNone: '— никуда —',
+  result: 'Результат', dps: 'DPS', total: 'Урон за бой', stats: 'Итоговые статы',
+  stMain: 'Main Stat', stAtk: 'Attack Damage', stAs: 'Скор. атаки', stCrit: 'Шанс крита', stCritM: 'Крит-множитель', stSkill: 'Skill Damage', stDealt: 'Damage Dealt',
+  breakdown: 'Источники урона', src: 'Источник', dmg: 'Урон', share: 'Доля', casts: 'Раз',
+  auto: 'Автоатака', contrib: 'Вклад предметов (DPS без предмета)', itemN: 'Предмет', withoutIt: 'Без него',
+  setBase: '📌 Зафиксировать как базу', clearBase: 'Сбросить базу', vsBase: 'vs база', baseSet: 'База зафиксирована — меняйте предметы/скиллы и смотрите разницу.',
+  chart: 'Накопленный урон', needClass: 'Выберите класс.',
+  assump: 'Модель и допущения',
+  assumpBody: `<ul><li>Ожидаемый урон (без рандома): криты и шансы считаются средним значением, одна цель, без AoE.</li>
+<li>Автоатака = (Attack Damage предметов + база) × (1 + AA Damage%) × (1 + Damage Dealt%) × (1 − снижение цели) × средний крит.</li>
+<li>Скилл = коэф. × (Main Stat | Attack Damage) × (1 + Skill Damage% [+ Periodic% для DoT] + бонусы специализаций) × (1 + аффинити стихии + All Affinity) × (1 + Damage Dealt%) × (1 − снижение цели).</li>
+<li>Эффекты предметов «MAIN STAT X n» считаются с множителем Proc Damage% и Damage Dealt%.</li>
+<li>Rotation: скиллы кастуются по приоритету, как только готовы; во время каста автоатаки не идут. Предметные эффекты по КД не блокируют атаку.</li>
+<li>Точные формулы TWRPG и базовые статы героя могут отличаться — поэтому всё редактируемое. Для сравнения предметов важна не абсолютная цифра, а дельта (кнопка «базa»).</li></ul>`,
+  sec: 'с', dels: 'Удалить'
+},
+en: {
+  navSim: 'Simulation', simHero: 'Class & equipment', simAnyHero: '— pick a class —',
+  simFollow: 'Synced with the builder', simOwn: 'Own equipment', simSync: '↺ Match builder',
+  simPick: 'Pick', simEmpty: 'Not selected', simBase: 'Character & target parameters',
+  pMain: 'Base Main Stat', pDmg: 'Base Attack Damage', pInt: 'Attack interval, s', pCrit: 'Base crit chance, %',
+  pCritM: 'Base crit multiplier, x', pMainAtk: 'Attack Damage per 1 Main Stat', pPhys: 'Target physical reduction, %', pMag: 'Target magic reduction, %',
+  pDur: 'Fight length, s', pAuto: 'Use auto attacks',
+  simSkills: 'Skills', addSkill: '＋ Add skill', hint: 'Class hints:', noHint: 'no class data',
+  sName: 'Name', sBasis: 'Scales with', bMain: 'Main Stat ×', bAtk: 'Attack Damage ×', bFlat: 'Flat damage',
+  sCoef: 'Coef.', sCd: 'CD, s', sCast: 'Cast, s', sHits: 'Hits', sType: 'Type', tSkill: 'Skill', tDot: 'DoT (periodic)',
+  sDmg: 'Damage', dMag: 'magic', dPhys: 'physical', dPure: 'pure', sElem: 'Element', sCrit: 'Can crit',
+  skillsNote: 'Order = cast priority. The data has no hero skill formulas — enter coefficients, cooldowns and cast time yourself (from the game).',
+  noSkills: 'No skills — only auto attacks and item effects are counted.',
+  procs: 'Item effects (parsed from descriptions)', noProcs: 'No “MAIN STAT X n” damage found on the equipped items.',
+  chance: 'chance', every: 'every Nth attack', onAtk: 'every attack', byCd: 'on cooldown',
+  pTrig: 'Trigger', pCh: 'Chance, %', pN: 'Every Nth', pCdv: 'CD, s', trAtk: 'On attack', trChance: 'Chance', trEvery: 'Nth attack', trCd: 'On cooldown',
+  specs: 'Specialty bonuses (found on items)', noSpecs: 'No skill-damage bonuses recognised for this class.',
+  specTo: 'apply to', specNone: '— nowhere —',
+  result: 'Result', dps: 'DPS', total: 'Fight damage', stats: 'Final stats',
+  stMain: 'Main Stat', stAtk: 'Attack Damage', stAs: 'Attack speed', stCrit: 'Crit chance', stCritM: 'Crit multiplier', stSkill: 'Skill Damage', stDealt: 'Damage Dealt',
+  breakdown: 'Damage sources', src: 'Source', dmg: 'Damage', share: 'Share', casts: 'Casts',
+  auto: 'Auto attack', contrib: 'Item contribution (DPS without the item)', itemN: 'Item', withoutIt: 'Without it',
+  setBase: '📌 Pin as baseline', clearBase: 'Clear baseline', vsBase: 'vs baseline', baseSet: 'Baseline pinned — swap items/skills and watch the difference.',
+  chart: 'Cumulative damage', needClass: 'Pick a class.',
+  assump: 'Model & assumptions',
+  assumpBody: `<ul><li>Expected damage (no RNG): crits and chances use averages, single target, no AoE.</li>
+<li>Auto attack = (item Attack Damage + base) × (1 + AA Damage%) × (1 + Damage Dealt%) × (1 − target reduction) × average crit.</li>
+<li>Skill = coef × (Main Stat | Attack Damage) × (1 + Skill Damage% [+ Periodic% for DoT] + specialty bonuses) × (1 + element affinity + All Affinity) × (1 + Damage Dealt%) × (1 − target reduction).</li>
+<li>Item “MAIN STAT X n” effects use Proc Damage% and Damage Dealt%.</li>
+<li>Rotation: skills are cast by priority as soon as they are ready; auto attacks pause while casting. Item cooldown effects don’t block attacks.</li>
+<li>Exact TWRPG formulas and hero base stats may differ, so everything is editable. For comparing items the delta matters more than the absolute number (use the baseline button).</li></ul>`,
+  sec: 's', dels: 'Delete'
+}};
+const ts = (k, ...a) => { const v = (SI[LANG] || SI.ru)[k] ?? SI.ru[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+Object.assign(I18N.ru, {navSim: SI.ru.navSim}); Object.assign(I18N.en, {navSim: SI.en.navSim}); applyStatic();
+
+const SIM_DEF = {follow: true, hero: '', eq: {}, skills: {}, specMap: {}, procs: {}, base: null,
+  p: {main: 0, dmg: 0, interval: 1, crit: 0, critm: 1.5, mainAtk: 0, phys: 0, mag: 0, dur: 60, auto: true}};
+const SIM = Object.assign({}, SIM_DEF, store.get('sim', {}));
+SIM.p = Object.assign({}, SIM_DEF.p, SIM.p || {});
+const simSave = () => store.set('sim', SIM);
+const simHero = () => HEROS.find(h => h.id === (SIM.follow ? state.hero : SIM.hero));
+const simEq = () => SIM.follow ? state.equipped : SIM.eq;
+const simKey = () => (simHero() || {}).heroClass || '_';
+const simSkills = () => SIM.skills[simKey()] || (SIM.skills[simKey()] = []);
+const SIM_ELEM = {'': '—', flame: 'Fire', iw: 'Ice/Water', wl: 'Wind/Lightning', earth: 'Earth', dark: 'Dark', light: 'Light', water: 'Water', wind: 'Wind'};
+let simUid = 0;
+const num = (v, d = 0) => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : d; };
+const nf = n => n >= 1e7 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e5 ? (n / 1e3).toFixed(0) + 'K' : Math.round(n).toLocaleString(LANG === 'ru' ? 'ru-RU' : 'en-US');
+const pf = v => +(v * 100).toFixed(2) + '%';
+
+/* --- parsing item descriptions --- */
+const simLines = it => [...asArr(it.stats && it.stats.passive), ...asArr(it.stats && it.stats.active)].filter(x => typeof x === 'string');
+function parseProcs(names) {
+  const out = [];
+  names.forEach(n => {
+    const it = byName.get(n); if (!it) return;
+    const lines = simLines(it), all = lines.join(' | ');
+    const ch = all.match(/(\d+(?:\.\d+)?)\s*%\s*chance/i), ev = all.match(/every\s+(\d+)(?:st|nd|rd|th)\s+attack/i);
+    const onA = /on attack|empowered attacks?|attacks? (?:deal|has|have)|each attack/i.test(all);
+    const cdm = all.match(/cooldown\s*:?\s*(\d+(?:\.\d+)?)/i);
+    const trig = ev ? 'every' : ch ? 'chance' : onA ? 'atk' : 'cd';
+    lines.forEach((l, i) => {
+      if (!/damage/i.test(l) || /heal|regen|reduces? damage|damage taken|damage reduction/i.test(l)) return;
+      let main = 0, atk = 0, any = false;
+      for (const m of l.matchAll(/MAIN STAT\s*[xX×]\s*(\d+(?:\.\d+)?)(%?)/g)) { if (!m[2]) { main += +m[1]; any = true; } }
+      for (const m of l.matchAll(/(?:ATK DMG(?: DEALT)?|Attack Damage)\s*[xX×]\s*(\d+(?:\.\d+)?)(%?)/gi)) { atk += m[2] ? +m[1] / 100 : +m[1]; any = true; }
+      if (!any) return;
+      const avg = l.match(/averages?\s+(\d+(?:\.\d+)?)/i), k = avg ? +avg[1] : 1; main *= k; atk *= k;
+      out.push({key: n + '|' + i, item: n, text: l, main, atk, dmg: /pure/i.test(l) ? 'pure' : /physical/i.test(l) ? 'phys' : 'magic',
+        trig, chance: ch ? +ch[1] / 100 : 1, every: ev ? +ev[1] : 1, cd: cdm ? +cdm[1] : 0});
+    });
+  });
+  return out;
+}
+function parseSpecs(names, cls) {
+  const out = [];
+  sumStats(names).text.spec.forEach(([item, line]) => {
+    const p = line.split(' - ');
+    if (p.length < 2 || p[0].trim().toLowerCase() !== String(cls).toLowerCase()) return;
+    const rest = p.slice(1).join(' - ');
+    if (!/damage/i.test(rest) || !/increase|bonus|additional|more/i.test(rest) || /taken|reduc|defen|resist|heal/i.test(rest)) return;
+    const m = rest.match(/(\d+(?:\.\d+)?)\s*%/); if (!m) return;
+    out.push({key: item + '|' + rest.slice(0, 50), item, text: rest, pct: +m[1] / 100, cand: specCand(rest)});
+  });
+  return out;
+}
+const specCand = s => s.replace(/^(improved|enhanced|empowered|upgraded|advanced|increases?|improves?|enhances?)\s+/i, '').split(/:|'s |\s-\s|\./)[0].trim();
+function classHints(cls) {
+  const set = new Set();
+  ITEMS.forEach(it => asArr(it.stats && it.stats.spec).forEach(l => {
+    if (typeof l !== 'string') return; const p = l.split(' - ');
+    if (p.length < 2 || p[0].trim().toLowerCase() !== String(cls).toLowerCase()) return;
+    const c = specCand(p.slice(1).join(' - ')); if (c && c.length < 32 && !/specialt/i.test(c) && /^[A-Z]/.test(c)) set.add(c);
+  }));
+  return [...set].slice(0, 14);
+}
+
+/* --- engine --- */
+function simCompute(eq, hero) {
+  const names = SLOTS.map(s => eq[s]).filter(Boolean);
+  const {tot} = sumStats(names), P = SIM.p, ms = hero ? hero.mainstat.toLowerCase() : 'str';
+  const main = P.main + (tot[ms] || 0) + (tot.allstat || 0) + (tot.mainstat || 0);
+  const atk = (P.dmg + (tot.damage || 0) + main * P.mainAtk) * (1 + (tot.aadamagepercent || 0));
+  const as = Math.max(0.1, 1 + (tot.attackspeedpercent || 0));
+  const cc = Math.min(1, Math.max(0, P.crit / 100 + (tot.critchancepercent || 0))), cm = P.critm + (tot.critmultiplier || 0);
+  return {names, tot, main, atk, as, interval: P.interval / as, cc, cm, critAvg: 1 + cc * (cm - 1),
+    dealt: 1 + (tot.damagedealtpercent || 0), phys: 1 - P.phys / 100, mag: 1 - P.mag / 100};
+}
+function simRun(eq, hero) {
+  const c = simCompute(eq, hero), P = SIM.p, T = Math.max(1, P.dur), skills = simSkills().filter(s => s.on);
+  const red = d => d === 'pure' ? 1 : d === 'phys' ? c.phys : c.mag;
+  const cls = hero ? hero.heroClass : '';
+  const specs = parseSpecs(c.names, cls), specBonus = new Map();
+  specs.forEach(sp => {
+    const id = SIM.specMap[sp.key] !== undefined ? SIM.specMap[sp.key] : autoSpec(sp, simSkills());
+    if (id) specBonus.set(id, (specBonus.get(id) || 0) + sp.pct);
+  });
+  const procs = parseProcs(c.names).map(p => Object.assign({on: p.trig !== 'cd' || p.cd > 0}, p, SIM.procs[p.key] || {}));
+  const src = new Map(), add = (k, label, dmg, n = 0) => { const o = src.get(k) || {label, dmg: 0, n: 0}; o.dmg += dmg; o.n += n; src.set(k, o); };
+  const procDmg = p => (p.main * c.main + p.atk * c.atk) * (1 + (c.tot.procdamagepercent || 0)) * c.dealt * red(p.dmg);
+  const skillDmg = s => {
+    const base = s.basis === 'flat' ? s.coef : s.coef * (s.basis === 'atk' ? c.atk : c.main);
+    const aff = (c.tot['affinity' + s.elem + 'percent'] || 0) + (s.elem ? (c.tot.allaffinitypercent || 0) : 0);
+    return base * Math.max(1, s.hits) * (1 + (c.tot.skilldamagepercent || 0) + (s.type === 'dot' ? c.tot.periodicdamagepercent || 0 : 0) + (specBonus.get(s.id) || 0)) *
+      (1 + aff) * c.dealt * red(s.dmg) * (s.crit ? c.critAvg : 1);
+  };
+  const dt = 0.02, steps = Math.round(T / dt), timeline = new Float64Array(Math.ceil(T) + 1);
+  let t = 0, busy = 0, nextAA = 0, total = 0, atkN = 0;
+  const ready = new Map(skills.map(s => [s.id, 0])), pReady = new Map(procs.map(p => [p.key, 0]));
+  const deal = (k, label, d, n, at) => { add(k, label, d, n); total += d; timeline[Math.min(timeline.length - 1, Math.ceil(at))] += d; };
+  for (let i = 0; i < steps; i++) {
+    t = i * dt;
+    procs.forEach(p => { if (p.on && p.trig === 'cd' && p.cd > 0 && t >= pReady.get(p.key)) { pReady.set(p.key, t + p.cd); deal(p.key, p.item + ': ' + p.text.slice(0, 40), procDmg(p), 1, t); } });
+    if (t < busy) continue;
+    let cast = false;
+    for (const s of skills) {
+      if (t < ready.get(s.id)) continue;
+      const end = t + s.cast; ready.set(s.id, t + Math.max(s.cd, s.cast, dt)); busy = end;
+      if (end <= T) deal(s.id, s.name, skillDmg(s), 1, end);
+      cast = true; break;
+    }
+    if (cast || !P.auto || t < nextAA) continue;
+    nextAA = t + c.interval; atkN++;
+    deal('auto', ts('auto'), c.atk * c.dealt * red('phys') * c.critAvg, 1, t);
+    procs.forEach(p => {
+      if (!p.on || p.trig === 'cd') return;
+      const f = p.trig === 'chance' ? p.chance : p.trig === 'every' ? 1 / Math.max(1, p.every) : 1;
+      deal(p.key, p.item + ': ' + p.text.slice(0, 40), procDmg(p) * f, f, t);
+    });
+  }
+  let acc = 0; const cum = Array.from(timeline, v => (acc += v));
+  return {c, total, dps: total / T, src: [...src.entries()].map(([k, v]) => Object.assign({k}, v)).sort((a, b) => b.dmg - a.dmg), cum, T, specs, procs, specBonus};
+}
+const autoSpec = (sp, skills) => { const c = sp.cand.toLowerCase(); const s = skills.find(x => x.name && (c.includes(x.name.toLowerCase()) || x.name.toLowerCase().includes(c))); return s ? s.id : ''; };
+
+/* --- UI --- */
+const simEl = id => document.getElementById(id);
+const sel = (opts, v, attrs) => `<select ${attrs}>` + opts.map(([k, l]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
+function simDetach() { if (SIM.follow) { SIM.follow = false; SIM.hero = state.hero; SIM.eq = JSON.parse(JSON.stringify(state.equipped)); } }
+function renderSim() {
+  const h = simHero(), eq = simEq(), P = SIM.p;
+  const heroes = [['', ts('simAnyHero')], ...[...HEROS].sort((a, b) => a.heroClass.localeCompare(b.heroClass)).map(x => [x.id, `${x.heroClass} — ${x.name} (${x.mainstat})`])];
+  simEl('simLeft').innerHTML = `<div class="box"><h2>${ts('simHero')}</h2>
+    <select id="simHeroSel" style="width:100%">${heroes.map(([k, l]) => `<option value="${esc(k)}"${k === (h ? h.id : '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <div class="simsync"><span class="${SIM.follow ? 'tagwear' : 'tagalt'}">${SIM.follow ? ts('simFollow') : ts('simOwn')}</span>${SIM.follow ? '' : `<button class="btn" id="simSync">${ts('simSync')}</button>`}</div>
+    ${SLOTS.map(s => { const n = eq[s], it = n && byName.get(n); return `<div class="simslot"><span class="muted sl">${SLOT_LABEL[s]}</span>
+      ${n ? `<span data-item="${esc(n)}">${icon(n, 'md')}</span><a class="link nm" data-simpick="${s}" style="color:${col(it && it.color)}">${esc(n)}</a><a class="simx" data-simclr="${s}" title="${ts('dels')}">×</a>`
+        : `<a class="link muted nm" data-simpick="${s}">${ts('simEmpty')}</a>`}</div>`; }).join('')}</div>
+  <div class="box"><h2>${ts('simBase')}</h2><div class="simform">
+    ${[['main', 'pMain'], ['dmg', 'pDmg'], ['interval', 'pInt'], ['crit', 'pCrit'], ['critm', 'pCritM'], ['mainAtk', 'pMainAtk'], ['phys', 'pPhys'], ['mag', 'pMag'], ['dur', 'pDur']]
+      .map(([k, l]) => `<label>${ts(l)}<input type="number" step="any" data-sp="${k}" value="${P[k]}"></label>`).join('')}
+    <label class="chk"><input type="checkbox" data-sp="auto"${P.auto ? ' checked' : ''}> ${ts('pAuto')}</label></div></div>`;
+  renderSimSkills(); renderSimResult();
+}
+function skillRow(s, i, n) {
+  const f = (k, w) => `<input type="number" step="any" min="0" data-sk="${s.id}:${k}" value="${s[k]}" style="width:${w}px">`;
+  return `<div class="skrow${s.on ? '' : ' off'}"><div class="skh"><input type="checkbox" data-sk="${s.id}:on"${s.on ? ' checked' : ''}>
+    <input type="text" data-sk="${s.id}:name" value="${esc(s.name)}" placeholder="${ts('sName')}" class="skname">
+    <a class="simx" data-skmv="${s.id}:-1" title="↑">↑</a><a class="simx" data-skmv="${s.id}:1" title="↓">↓</a><a class="simx" data-skdel="${s.id}" title="${ts('dels')}">×</a></div>
+    <div class="skf">${sel([['main', ts('bMain')], ['atk', ts('bAtk')], ['flat', ts('bFlat')]], s.basis, `data-sk="${s.id}:basis"`)}
+    <label>${ts('sCoef')} ${f('coef', 70)}</label><label>${ts('sCd')} ${f('cd', 56)}</label><label>${ts('sCast')} ${f('cast', 56)}</label><label>${ts('sHits')} ${f('hits', 46)}</label></div>
+    <div class="skf">${sel([['skill', ts('tSkill')], ['dot', ts('tDot')]], s.type, `data-sk="${s.id}:type"`)}
+    ${sel([['magic', ts('dMag')], ['phys', ts('dPhys')], ['pure', ts('dPure')]], s.dmg, `data-sk="${s.id}:dmg"`)}
+    ${sel(Object.entries(SIM_ELEM), s.elem, `data-sk="${s.id}:elem" title="${ts('sElem')}"`)}
+    <label class="chk"><input type="checkbox" data-sk="${s.id}:crit"${s.crit ? ' checked' : ''}> ${ts('sCrit')}</label></div></div>`;
+}
+function renderSimSkills() {
+  const h = simHero(), sk = simSkills(), have = new Set(sk.map(s => s.name.toLowerCase()));
+  const hints = h ? classHints(h.heroClass).filter(x => !have.has(x.toLowerCase())) : [];
+  simEl('simMid').innerHTML = `<div class="box"><h2>${ts('simSkills')}</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">${ts('skillsNote')}</div>
+    <div class="cbtns"><button class="btn" id="skAdd">${ts('addSkill')}</button></div>
+    ${h ? `<div class="hints"><span class="muted">${ts('hint')}</span> ${hints.map(x => `<button class="sfchip" data-skhint="${esc(x)}">＋ ${esc(x)}</button>`).join('') || `<span class="muted">${ts('noHint')}</span>`}</div>` : `<div class="muted">${ts('needClass')}</div>`}
+    ${sk.map((s, i) => skillRow(s, i, sk.length)).join('') || `<div class="muted" style="margin:8px 0">${ts('noSkills')}</div>`}</div>`;
+}
+function newSkill(name = '') { return {id: 's' + Date.now().toString(36) + (simUid++), name, on: true, basis: 'main', coef: 10, cd: 5, cast: 0.5, hits: 1, type: 'skill', dmg: 'magic', elem: '', crit: false}; }
+
+function lineChart(cum, T, cmp) {
+  const W = 420, H = 130, pad = 4, mx = Math.max(1, cum[cum.length - 1], cmp ? cmp[cmp.length - 1] : 0);
+  const pts = a => a.map((v, i) => `${(pad + i / (a.length - 1 || 1) * (W - 2 * pad)).toFixed(1)},${(H - pad - v / mx * (H - 2 * pad)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="simchart" preserveAspectRatio="none">${cmp ? `<polyline points="${pts(cmp)}" fill="none" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>` : ''}<polyline points="${pts(cum)}" fill="none" stroke="#d9b25b" stroke-width="2"/></svg>
+  <div class="muted" style="display:flex;justify-content:space-between;font-size:12px"><span>0 ${ts('sec')}</span><span>${nf(mx)}</span><span>${T} ${ts('sec')}</span></div>`;
+}
+function renderSimResult() {
+  const ae = document.activeElement, fk = ae && ae.dataset && ae.dataset.pr && ae.closest('#simRight') ? ae.dataset.pr : null;
+  renderSimResult0();
+  if (fk) { const n = [...simEl('simRight').querySelectorAll('[data-pr]')].find(x => x.dataset.pr === fk); if (n) n.focus(); }
+}
+function renderSimResult0() {
+  const h = simHero(), eq = simEq();
+  if (!h) { simEl('simRight').innerHTML = `<div class="box"><h2>${ts('result')}</h2><div class="muted">${ts('needClass')}</div></div>`; return; }
+  const r = simRun(eq, h), c = r.c, b = SIM.base;
+  const delta = (v, bv, f = nf) => bv == null ? '' : (() => { const d = v - bv; if (Math.abs(d) < 1e-9) return ''; return ` <span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${f(d)} (${bv ? (d / bv * 100 >= 0 ? '+' : '') + (d / bv * 100).toFixed(1) + '%' : '—'})</span>`; })();
+  const contrib = SLOTS.filter(s => eq[s]).map(s => { const e2 = Object.assign({}, eq); delete e2[s]; const r2 = simRun(e2, h); return {s, n: eq[s], d: r.dps - r2.dps, w: r2.dps}; }).sort((a, z) => z.d - a.d);
+  const top = Math.max(1, ...contrib.map(x => Math.abs(x.d)));
+  const st = (l, v) => `<div class="sst"><span class="muted">${l}</span><b>${v}</b></div>`;
+  simEl('simRight').innerHTML = `<div class="box"><h2>${ts('result')}</h2>
+    <div class="simbig"><div><span class="muted">${ts('dps')}</span><b>${nf(r.dps)}</b>${delta(r.dps, b && b.dps)}</div><div><span class="muted">${ts('total')} (${r.T} ${ts('sec')})</span><b>${nf(r.total)}</b>${delta(r.total, b && b.total)}</div></div>
+    <div class="cbtns"><button class="btn" id="simBase">${ts('setBase')}</button>${b ? `<button class="btn" id="simBaseClr">${ts('clearBase')}</button>` : ''}</div>
+    ${lineChart(r.cum, r.T, b && b.cum && b.T === r.T ? b.cum : null)}
+    <div class="sec-t">${ts('breakdown')}</div>
+    <table class="cmp"><tr><th>${ts('src')}</th><th>${ts('casts')}</th><th>${ts('dmg')}</th><th>${ts('share')}</th></tr>
+    ${r.src.map(x => `<tr><td>${esc(x.label)}</td><td>${x.n ? (+x.n.toFixed(1)) : ''}</td><td>${nf(x.dmg)}</td><td><span class="bar"><i style="width:${(x.dmg / (r.total || 1) * 100).toFixed(1)}%"></i></span> ${(x.dmg / (r.total || 1) * 100).toFixed(0)}%</td></tr>`).join('')}</table>
+    <div class="sec-t">${ts('contrib')}</div>
+    ${contrib.map(x => `<div class="crow"><span data-item="${esc(x.n)}">${icon(x.n, 'sm')}</span><span class="nm">${esc(x.n)}</span><span class="bar"><i style="width:${Math.abs(x.d) / top * 100}%"></i></span><b class="${x.d >= 0 ? 'up' : 'dn'}">${x.d >= 0 ? '+' : ''}${nf(x.d)}</b></div>`).join('') || `<div class="muted">—</div>`}
+    <div class="sec-t">${ts('stats')}</div>
+    <div class="sgrid">${st(ts('stMain'), nf(c.main))}${st(ts('stAtk'), nf(c.atk))}${st(ts('stAs'), '×' + c.as.toFixed(2) + ' (' + c.interval.toFixed(2) + ' ' + ts('sec') + ')')}
+      ${st(ts('stCrit'), pf(c.cc))}${st(ts('stCritM'), '×' + c.cm.toFixed(2))}${st(ts('stSkill'), pf(c.tot.skilldamagepercent || 0))}${st(ts('stDealt'), pf(c.dealt - 1))}</div>
+    <div class="sec-t">${ts('procs')}</div>
+    ${r.procs.map(p => `<div class="prc${p.on ? '' : ' off'}"><label><input type="checkbox" data-pr="${esc(p.key)}:on"${p.on ? ' checked' : ''}> <b>${esc(p.item)}</b></label>
+      <div class="muted" style="font-size:13px">${esc(p.text)}</div>
+      <div class="skf">${sel([['atk', ts('trAtk')], ['chance', ts('trChance')], ['every', ts('trEvery')], ['cd', ts('trCd')]], p.trig, `data-pr="${esc(p.key)}:trig"`)}
+      ${p.trig === 'chance' ? `<label>${ts('pCh')} <input type="number" step="any" style="width:60px" data-pr="${esc(p.key)}:chance" data-pct="1" value="${+(p.chance * 100).toFixed(2)}"></label>` : ''}
+      ${p.trig === 'every' ? `<label>${ts('pN')} <input type="number" min="1" style="width:50px" data-pr="${esc(p.key)}:every" value="${p.every}"></label>` : ''}
+      ${p.trig === 'cd' ? `<label>${ts('pCdv')} <input type="number" step="any" style="width:60px" data-pr="${esc(p.key)}:cd" value="${p.cd}"></label>` : ''}</div></div>`).join('') || `<div class="muted">${ts('noProcs')}</div>`}
+    <div class="sec-t">${ts('specs')}</div>
+    ${r.specs.map(sp => { const cur = SIM.specMap[sp.key] !== undefined ? SIM.specMap[sp.key] : autoSpec(sp, simSkills());
+      return `<div class="prc"><b>${esc(sp.item)}</b> <span class="tagwear">+${pf(sp.pct)}</span><div class="muted" style="font-size:13px">${esc(sp.text)}</div>
+      <div class="skf"><label>${ts('specTo')} ${sel([['', ts('specNone')], ...simSkills().map(s => [s.id, s.name || '…'])], cur, `data-spec="${esc(sp.key)}"`)}</label></div></div>`; }).join('') || `<div class="muted">${ts('noSpecs')}</div>`}
+    <details class="sec-t" style="border:none"><summary>${ts('assump')}</summary><div class="muted assump">${ts('assumpBody')}</div></details>
+  </div>`;
+  simLast = r;
+}
+let simLast = null;
+
+/* picker hook: the same item dialog, but writes into the simulation */
+function simOpenPicker(slot) { openPicker(slot, false, n => { simDetach(); if (n) SIM.eq[slot] = n; else delete SIM.eq[slot]; simSave(); renderSim(); }); }
+
+const pSim = simEl('p-sim');
+pSim.addEventListener('click', e => {
+  const t = e.target;
+  const pk = t.closest('[data-simpick]'); if (pk) { simOpenPicker(pk.dataset.simpick); return; }
+  const cl = t.closest('[data-simclr]'); if (cl) { simDetach(); delete SIM.eq[cl.dataset.simclr]; simSave(); renderSim(); return; }
+  if (t.closest('#simSync')) { SIM.follow = true; simSave(); renderSim(); return; }
+  if (t.closest('#skAdd')) { simSkills().push(newSkill((LANG === 'ru' ? 'Скилл ' : 'Skill ') + (simSkills().length + 1))); simSave(); renderSim(); return; }
+  const hint = t.closest('[data-skhint]'); if (hint) { simSkills().push(newSkill(hint.dataset.skhint)); simSave(); renderSim(); return; }
+  const del = t.closest('[data-skdel]'); if (del) { SIM.skills[simKey()] = simSkills().filter(s => s.id !== del.dataset.skdel); simSave(); renderSim(); return; }
+  const mv = t.closest('[data-skmv]'); if (mv) {
+    const [id, d] = mv.dataset.skmv.split(':'), a = simSkills(), i = a.findIndex(s => s.id === id), j = i + +d;
+    if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; simSave(); renderSim(); } return; }
+  if (t.closest('#simBase')) { SIM.base = {dps: simLast.dps, total: simLast.total, cum: Array.from(simLast.cum), T: simLast.T}; simSave(); renderSimResult(); return; }
+  if (t.closest('#simBaseClr')) { SIM.base = null; simSave(); renderSimResult(); }
+});
+const simChange = e => {
+  const t = e.target;
+  if (t.id === 'simHeroSel') { simDetach(); SIM.hero = t.value; simSave(); renderSim(); return; }
+  if (t.dataset.sp) { SIM.p[t.dataset.sp] = t.type === 'checkbox' ? t.checked : num(t.value); simSave(); renderSimResult(); return; }
+  if (t.dataset.sk) {
+    const [id, k] = t.dataset.sk.split(':'), s = simSkills().find(x => x.id === id); if (!s) return;
+    s[k] = t.type === 'checkbox' ? t.checked : ['coef', 'cd', 'cast', 'hits'].includes(k) ? Math.max(0, num(t.value)) : t.value;
+    simSave(); if (k === 'on') t.closest('.skrow').classList.toggle('off', !s.on);
+    renderSimResult(); return;
+  }
+  if (t.dataset.pr) {
+    const [key, k] = t.dataset.pr.split(':'); const o = SIM.procs[key] || (SIM.procs[key] = {});
+    o[k] = t.type === 'checkbox' ? t.checked : t.dataset.pct ? num(t.value) / 100 : ['every', 'cd'].includes(k) ? num(t.value) : t.value;
+    simSave(); renderSimResult(); return;
+  }
+  if (t.dataset.spec !== undefined) { SIM.specMap[t.dataset.spec] = t.value; simSave(); renderSimResult(); }
+};
+pSim.addEventListener('change', e => { if (e.target.type !== 'number' && e.target.type !== 'text') simChange(e); });
+pSim.addEventListener('input', e => { if (e.target.type === 'number' || e.target.type === 'text') simChange(e); });
+
 /* ---------- init ---------- */
 renderBuilder(); renderBossList(); renderItemList();
 
@@ -1823,7 +2190,7 @@ function setLang(l) {
   tip.style.display = 'none';
   applyStatic();
   fillHeroSel(); fillIconSel(); fillItemSelects(); fillStatSel();
-  renderBuilds(); renderBuilder(); renderIcons(); renderChar();
+  renderBuilds(); renderBuilder(); renderIcons(); renderChar(); renderSim();
   renderBossList(); if (curBoss) renderBoss(curBoss);
   renderTypeChips(); renderStatChips();
   if (cmpMode) renderCmp(); else if (curItem) selectItem(curItem.name);
